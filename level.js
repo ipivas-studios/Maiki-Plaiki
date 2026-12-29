@@ -97,7 +97,7 @@ Z_.forEach((q,i)=>bodenBau(B,q,i,i<2?'holz':i===8?'platten':'asphalt',i<2?['#8a6
  licht:[[0,2.4,0,0xc070ff,26,12],[5,3.1,18,0xffb060,30,14],[-5,3.1,18,0xffb060,24,12],[26,4,22,0x8a90ff,60,22],[32,2.4,48,0xffa050,60,16],[20,3.1,54,0xffb060,24,12],[26,5,78,0xc060ff,85,28]]},
 {name:'Das Maisfeld',unter:'Kapitel 2',zeit:'leere',offen:1,teen:1,barfuss:1,muede:1.15,mais:1,start:[0,-4,0],boss:'welt',
  zonen:[K(0,0,6.5),R(0,11.5,3.4,12),K(0,25,9.5),R(-13.5,25,13,3.4),R(-20,32,3.4,17),K(-20,49,10.5),R(-6,49,10,3.4),K(4,49,6.5),R(4,61.5,3.4,14),K(4,78,11),R(4,94,3.6,14),K(4,112,14.5)],
- kaempfe:[{q:6,renn:1},{q:7,szene:'glas'},{q:10,renn:2},{q:11,boss:'welt'}],
+ kaempfe:[{q:6,renn:1},{q:7,nq:10,szene:'glas'},{q:11,boss:'welt'}],
  bau(B,Z_){Z_.forEach((q,i)=>bodenBau(B,q,i,'erde',['#a89078','#6a5648']));maisBau(Z_);
   // Stoppeln: tun weh, wenn ein Schuh fehlt
   for(const[x,z,r]of[[1.2,13,1.1],[-1,18,1.1],[4,28,1.6],[-4,21,1.5],[-12,25.6,1.2],[-20.4,30,1.1],[-19.5,36,1.1],[-24,52,1.8],[-15,45,1.7],[-7,49,1.2],[3.4,60,1.1],[4.6,65,1.1],[0,80,1.8],[8.5,75,1.7],[4,92,1.2],[3.6,98,1.1]])stoppel(x,z,r);
