@@ -97,7 +97,7 @@ Z_.forEach((q,i)=>bodenBau(B,q,i,i<2?'holz':i===8?'platten':'asphalt',i<2?['#8a6
  licht:[[0,2.4,0,0xc070ff,26,12],[5,3.1,18,0xffb060,30,14],[-5,3.1,18,0xffb060,24,12],[26,4,22,0x8a90ff,60,22],[32,2.4,48,0xffa050,60,16],[20,3.1,54,0xffb060,24,12],[26,5,78,0xc060ff,85,28]]},
 {name:'Das Maisfeld',unter:'Kapitel 2',zeit:'leere',offen:1,teen:1,barfuss:1,muede:1.15,mais:1,start:[0,-4,0],boss:'welt',
  zonen:[K(0,0,6.5),R(0,11.5,3.4,12),K(0,25,9.5),R(-13.5,25,13,3.4),R(-20,32,3.4,17),K(-20,49,10.5),R(-6,49,10,3.4),K(4,49,6.5),R(4,61.5,3.4,14),K(4,78,11),R(4,94,3.6,14),K(4,112,14.5)],
- kaempfe:[{q:2,w:[['stu','stu','ele']],vor:['m5']},{q:5,w:[['stu','stu','pho'],['stu','ass']]},{q:7,szene:'glas'},{q:9,w:[['stu','stu','stu','ass']]},{q:11,boss:'welt'}],
+ kaempfe:[{q:6,renn:1},{q:7,szene:'glas'},{q:10,renn:2},{q:11,boss:'welt'}],
  bau(B,Z_){Z_.forEach((q,i)=>bodenBau(B,q,i,'erde',['#a89078','#6a5648']));maisBau(Z_);
   // Stoppeln: tun weh, wenn ein Schuh fehlt
   for(const[x,z,r]of[[1.2,13,1.1],[-1,18,1.1],[4,28,1.6],[-4,21,1.5],[-12,25.6,1.2],[-20.4,30,1.1],[-19.5,36,1.1],[-24,52,1.8],[-15,45,1.7],[-7,49,1.2],[3.4,60,1.1],[4.6,65,1.1],[0,80,1.8],[8.5,75,1.7],[4,92,1.2],[3.6,98,1.1]])stoppel(x,z,r);
@@ -108,7 +108,7 @@ Z_.forEach((q,i)=>bodenBau(B,q,i,i<2?'holz':i===8?'platten':'asphalt',i<2?['#8a6
   // Mähdrescher
   B.stelle(14.6,30,-.5);B.add('lack',rbox(3,2,4.4,.12,2),mat4(0,1.9,0),'#3a7a3a');B.add('lack',rbox(1.9,1.4,1.5,.08,2),mat4(0,3.4,1.2),'#2a5a2a');B.add('licht',new T.PlaneGeometry(1.5,.9),mat4(0,3.5,1.97),hell(3,.3,.2));B.add('metall',cyl(.5,.5,4.8,12),mat4(0,.6,3,0,0,1.5708),'#c0a040');for(const s of[-1,1]){B.add('gummi',cyl(.85,.85,.5,22),mat4(s*1.6,.85,1,0,0,1.5708),'#161618');B.add('licht',ball(.14,10,8),mat4(s*1.1,2.3,2.25),hell(5,4.2,2))}
   automat(B,-28.6,51,1.5708);for(const[a,x,z]of[['kiste',5,3.4],['kiste',-7,23],['gas',6.6,20.6],['kiste',-25.4,41.6],['roehre',-13,52.6],['kiste',11,71],['gas',-3.6,83],['kiste',12.6,81]])bruch(a,x,z);
-  plek('k3x',-5.4,-1.8);plek('k3y',-27.6,54.6);plek('k3z',9.4,46.4);0},
+  0},
  licht:[[14,3,33,0xffe0a0,50,16],[-20,3,49,0x60ffb0,36,16],[4,1.2,51.4,0xff8a30,60,14],[4,4,78,0xa080ff,44,18],[4,5,112,0xc060ff,90,28],[0,3,0,0x8090ff,26,12]]},
 {name:'Heute',unter:'Kapitel 3',freunde:1,zeit:'stadt',offen:1,start:[0,-3,0],
  zonen:[K(0,0,7),R(0,11,3.4,12),K(0,27,12),R(-16,27,12,3.4),R(-32,27,22,18),R(-32,40,3.4,10),K(-32,56,12.5),R(-32,73,4,12),K(-32,94,16)],
