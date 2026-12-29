@@ -3,12 +3,26 @@
 const KB={t:0,offen:null,wann:{},idle:16,steh:0};
 const kbDa=()=>NPC.K?.da||RN.an||KA?.an;
 // wichtig: 0 = nur wenn gerade Ruhe ist, 1 = wartet bis zu 4 Sekunden auf eine Lücke
-function kl(art,chance=1,wichtig=0){if(rnd()>chance||!KL[art]||!kbDa()||zustand==='szene')return false;const j=U.uT.value,L=KL[art].filter(k=>j-(KB.wann[k]??-1e4)>420);if(!L.length)return false;const k=L[Math.random()*L.length|0];if(satzT>0||funkL.length||j<KB.t){if(wichtig)KB.offen={k,bis:j+4};return false}kbSag(k);return true}
-function kbSag(k){const j=U.uT.value;KB.wann[k]=j;KB.t=j+5.5;KB.offen=null;KH.t=Math.max(KH.t,rnd(5,8));sag(k)}
+// Gedächtnis: wie oft jeder Spruch schon kam, auch über mehrere Spielrunden. Dran ist immer einer der seltensten
+let kbZ={};try{kbZ=JSON.parse(LSg('kgesagt'))||{}}catch{}
+function kbWahl(art){const j=U.uT.value,L=(KL[art]||[]).filter(k=>j-(KB.wann[k]??-1e4)>300);if(!L.length)return null;const w=Math.min(...L.map(k=>kbZ[k]||0)),S_=L.filter(k=>(kbZ[k]||0)===w);return S_[Math.random()*S_.length|0]}
+function kbMerk(k){KB.wann[k]=U.uT.value;kbZ[k]=(kbZ[k]||0)+1;if(!window.TEST)LSs('kgesagt',JSON.stringify(kbZ))}
+function kl(art,chance=1,wichtig=0){if(rnd()>chance||!KL[art]||!kbDa()||zustand==='szene')return false;const k=kbWahl(art);if(!k)return false;if(satzT>0||funkL.length||U.uT.value<KB.t){if(wichtig)KB.offen={k,bis:U.uT.value+4};return false}kbSag(k);return true}
+function kbSag(k){const j=U.uT.value;kbMerk(k);KB.t=j+3.2;KB.offen=null;KH.t=Math.max(KH.t,rnd(3,5.5));sag(k)}
 function kbTick(dt){const j=U.uT.value;if(KB.offen&&satzT<=0&&!funkL.length){if(j>KB.offen.bis)KB.offen=null;else if(j>=KB.t-3)kbSag(KB.offen.k)}
  if(zustand!=='spiel'||kampf||P.akt==='tot'){KB.steh=0;return}
  KB.steh=ich.sp<.3&&!PR.an&&!P.akt?KB.steh+dt:0;if(KB.steh>16){KB.steh=0;kl('steht')}
- if(satzT<=0)KB.idle-=dt;if(KB.idle<0){KB.idle=rnd(15,26);const L=[['schule','mais','campus','null'][LV.i],'weise','pina'];if(LV.teen)L.push('musik');for(const a of L.sort(()=>Math.random()-.5))if(kl(a))break}}
+ if(satzT<=0)KB.idle-=dt;if(KB.idle<0){KB.idle=rnd(9,17);const ort=['schule','mais','campus','null'][LV.i],L=[ort,ort,'weise','weise','pina','flasche'];if(LV.teen)L.push('musik');else L.push('wg');if(NPC.R?.da)L.push('roggo');if(NPC.Q?.da)L.push('queue');if(LV.kaempfe[D.k])L.push('vorkampf');for(const a of misch_(L))if(kl(a))break}}
+const misch_=L=>{for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L};
+// Seine alten Tipps gehören jetzt zu denselben Anlässen
+{const zu={tipp:['h1','h2','h10','h12','h14','h15','h19','h20'],hinten:['h4'],luft:['h3'],wenig:['h5'],formel:['h6'],laut:['h7'],muede:['h8'],wachauf:['h9'],boss:['h11'],aua:['h13'],steht:['h16'],vorkampf:['h17','h18']};for(const k in zu)(KL[k]??=[]).push(...zu[k])}
+// Im Kampf: erst was gerade wirklich passiert, dann passend zu den Gegnern, sonst ein allgemeiner Tipp
+function kampfAnlass(){const n=feinde.filter(f=>lebt(f)&&f.st!=='spawn'),t=new Set(n.map(f=>f.typ)),A=[],B=[];if(MU.ev)A.push('wachauf');if(P.lp<lpM()*.4)A.push('wenig');if(P.laut>=100&&P.wut<=0)A.push('laut');if(n.some(f=>f.st==='flug'&&f.b.y>.8))A.push('luft');if(n.some(f=>abst(f.b,ich)<3.2&&Math.cos(winkel(ich,f.b)-ich.yaw)<-.3))A.push('hinten');if(MU.w<50&&!MU.ev&&LV.muede)A.push('muede');
+ for(const[k,a]of[['rog','brog'],['welt','bwelt'],['null','bnull']])if(t.has(k)){B.push(a,a,a);if(rnd()<.4)B.push('boss')}if(t.has('gol'))B.push('klausur','klausur');if(t.has('lang'))B.push('gross');if(t.has('ass'))B.push('werfer');if(t.has('ele')||t.has('pho'))B.push('kugel');if(P.en>=40&&(D.form.grav||D.form.zeit||D.form.quant))B.push('formel');if(P.en<15)B.push('energie');if(PG>.55)B.push('betrunken','betrunken');else if(PG>.25)B.push('angetrunken','angetrunken');B.push('tipp','tipp','tipp');return[...A.filter(()=>rnd()<.75),...misch_(B)]}
+klengTick=function(dt){const m=NPC.K;if(!m?.da||!m.folgt||zustand!=='spiel'||P.akt==='tot'||!kampf||!feinde.some(lebt)||PR.an)return;if(satzT>0||funkL.length)return;KH.t-=dt;if(KH.t>0&&!(MU.ev&&KH.t<3&&U.uT.value-(KB.wann.h9??-99)>40)||U.uT.value<KB.t)return;KH.t=rnd(3.5,7);for(const a of kampfAnlass())if(kl(a)){KH.n++;if(KH.n%9===0)funk([LV.teen?'h21':'h22']);if(rnd()<.22)m.spiele('winken',{d:1.3,fade:.2});return}};
+// Seine Aufnahmen nach und nach im Hintergrund laden, damit er ohne Verzögerung antwortet
+{const L=[...new Set(Object.values(KL).flat().map(k=>ZNR[k]))];const weiter=()=>{if(!ac||zustand==='titel')return setTimeout(weiter,3000);const n=L.shift();if(n===undefined)return;paket('paket'+n).catch(()=>{}).then(()=>setTimeout(weiter,1800))};setTimeout(weiter,6000)}
+const laufSpruch=()=>{const k=kbWahl('lauf');if(k)kbMerk(k);return k||'lf1'};
 // Anlässe an die Spielfunktionen hängen
 const nachher=(f,g)=>function(...a){const r=f.apply(this,a);g(r,...a);return r};
 perfekt=nachher(perfekt,()=>kl('perfekt',.5));
@@ -19,8 +33,8 @@ starteKampf=nachher(starteKampf,(r,d)=>{if(!d.boss&&!d.vor)kl('start',.6)});
 headbang=nachher(headbang,()=>kl('wut',.6,1));
 einschlafen=nachher(einschlafen,()=>kl('schlaf',1,1));
 wieder=nachher(wieder,()=>setTimeout(()=>zustand==='spiel'&&kl('tod',1,1),900));
-formel=nachher(formel,(r,w)=>{if(w==='quant'&&P.fw==='quant'&&P.akt==='formel')kl('quant',.4)});
-{const w0=wachDruck;wachDruck=function(){const n=MU.pr;w0();if(MU.pr>n)kl('wach',.4,1)}}
+formel=nachher(formel,(r,w)=>{if(P.fw===w&&P.akt==='formel')kl(w,.4)});
+{const w0=wachDruck;wachDruck=function(){const n=MU.pr,z=MU.zu;w0();if(MU.pr>n)kl('wach',.4,1);else if(MU.zu>z)kl('wachweg',.7,1)}}
 {const w0=wunde;wunde=function(f,o){const v=f.st;w0(f,o);if(v!=='taumel'&&f.st==='taumel')kl('taumel',.5)}}
 
 /* ---------- Pegel: 0 bis 3 Promille ---------- */
@@ -34,7 +48,7 @@ function pegelPlus(v){D.pegel=clamp(pegel()+v,0,PRO_MAX);PG=D.pegel/PRO_MAX}
  const s0=schlag;schlag=function(n,k){const r=s0(n,k);if(PG>.2){if(rnd()<PG*.7)P.zielS=null;ich.yaw=ich.ri=ich.yaw+rnd(-1,1)*PG*1.25}return r};
  const k0=kamera;kamera=function(dt,r){k0(dt,r);if(PG>.1&&['spiel','tod','renn'].includes(zustand)&&!cam.cine){const t=U.uT.value;const q=PG*(.55+.45*PG),e_=imRaum()?.35:1;camera.position.x+=Math.sin(t*.9)*q*.65*e_;camera.position.y=Math.max(.3,camera.position.y+Math.sin(t*1.3+2)*q*.35);camera.rotateZ(Math.sin(t*.75)*q*.44+Math.sin(t*1.9)*q*.10);camera.rotateY(Math.sin(t*.6+1)*q*.20);camera.rotateX(Math.sin(t*.83)*q*.10);if(PG>.2)blick.unsch=Math.max(blick.unsch,Math.min(1,(PG-.12)*(1.05+.4*Math.sin(t*1.6))))}}
  const m0=muedeTick;muedeTick=function(dt,r){const v=MU.ev;m0(dt,r);if(MU.ev&&MU.ev!==v&&PG>.1){MU.ev.b*=1-.62*PG;$('wachZ').style.left=(MU.ev.m-MU.ev.b)*100+'%';$('wachZ').style.width=MU.ev.b*200+'%'}}}
-function pegelTick(dt){const v=pegel();if(zustand==='spiel'&&v>0)D.pegel=Math.max(0,v-dt*.0022);PG=pegel()/PRO_MAX;const e=$('pegel'),an=v>.04;if(e.hidden===an)e.hidden=!an;if(an){setPegel(pegelText(),PG)}
+function pegelTick(dt){const v=pegel();if((D.plek||[]).length>(KB.pl??=(D.plek||[]).length)){KB.pl=D.plek.length;kl('gold',1,1)}if(zustand==='spiel'&&v>0)D.pegel=Math.max(0,v-dt*.0022);PG=pegel()/PRO_MAX;const e=$('pegel'),an=v>.04;if(e.hidden===an)e.hidden=!an;if(an){setPegel(pegelText(),PG)}
  for(let i=reagiert.length-1;i>=0;i--)if((reagiert[i].t-=dt)<=0){const q=reagiert.splice(i,1)[0];druckJetzt(q.w)}
  if(PG>.3&&zustand==='spiel'&&rnd()<dt*PG*3)teil(ich.x+rnd(-.2,.2),ich.y+1.75,ich.z+rnd(-.2,.2),0,.5,0,.9,'#ffd060',.07,-.3);
  torkel(dt);if(pegel()>=PRO_MAX&&zustand==='spiel'&&!P.akt&&!kampf&&ich.y<=0)filmriss()}
@@ -92,9 +106,9 @@ function haufenTick(dt){for(let i=HAUF.length-1;i>=0;i--){const h=HAUF[i];h.t+=d
  if(P.stink>0){P.stink-=dt;if(rnd()<dt*9)teil(ich.x+rnd(-.2,.2),.1,ich.z+rnd(-.2,.2),0,.6,0,1,'#9aa040',.16,-.2)}}
 {const w0=wegPunkt;wegPunkt=q=>HAUF.length&&!HAUF[0].weg?HAUF[0]:w0(q);const f0=TUN.fokus;TUN.fokus=()=>{const h=haufenNah();if(h&&!h.weg)return haufenWeg(h);f0()};$('nutz').onclick=()=>{const h=haufenNah();h?haufenWeg(h):automatAuf()};
  const k0=kampfTick;kampfTick=function(dt){if(!kampf&&zustand==='spiel'){const d=LV.kaempfe[D.k];if(d&&!d.renn&&(PR.an||PI.st==='macht'||EN.an))return;if(HAUF.length&&d&&!d.renn){if(inZone(LV.zonen[d.q],ich.x,ich.z,2.2)&&(KB.hz=(KB.hz||0)-dt)<=0){KB.hz=9;zeig('Erst Pinas Haufen wegmachen!',3);kl('haufenda',1,1)}return}}k0(dt)}
- kampfEnde=nachher(kampfEnde,()=>{kl('sieg',.55,1);KB.kn=(KB.kn||0)+1;if(KB.kn%2){PI.t=Math.min(PI.t,rnd(.8,2));PR.t=Math.min(PR.t,9)}else PR.t=Math.min(PR.t,rnd(1.5,3));if(PG>.2)D.ects+=Math.round(PG*20)});
+ kampfEnde=nachher(kampfEnde,()=>{const n=D.noten.at(-1);kl(n>=4&&rnd()<.55?'notegut':n<=2&&rnd()<.6?'noteschlecht':'sieg',.7,1);KB.kn=(KB.kn||0)+1;if(KB.kn%2)EN.t=Math.min(EN.t,rnd(.3,1));if(KB.kn%2){PI.t=Math.min(PI.t,rnd(.8,2));PR.t=Math.min(PR.t,9)}else PR.t=Math.min(PR.t,rnd(1.5,3));if(PG>.2)D.ects+=Math.round(PG*20)});
  const h0=hud;hud=function(r){h0(r);const h=haufenNah(),b=$('nutz'),t=h?(touch?'Haufen wegmachen':'Haufen wegmachen (F)'):touch?'Automat benutzen':'Automat benutzen (F)';if(b.textContent!==t)b.textContent=t;if(h&&!h.weg&&b.hidden)b.hidden=false}
- const p0=platz;platz=function(){haufenLeer();p0();PI.x=ich.x-1;PI.z=ich.z-.6;PI.st='lauf'};const a0=automatAuf;automatAuf=function(){if(pegel()>.2){D.pegel=Math.max(0,pegel()-.8);meld('Etwas nüchterner')}a0()}
+ const p0=platz;platz=function(){haufenLeer();p0();PI.x=ich.x-1;PI.z=ich.z-.6;PI.st='lauf'};const a0=automatAuf;automatAuf=function(){if(pegel()>.2){D.pegel=Math.max(0,pegel()-.8);meld('Etwas nüchterner')}kl('automat',.6,1);a0()}
  const l0=ladeLevel;ladeLevel=function(...a){haufenLeer();return l0(...a)}}
 function pinaTick(dt){if(!PI.g)pinaBau();const p=PI,inWG=!!wg&&Math.hypot(ich.x-WG.x,ich.z-WG.z)<6,an=(['spiel','tod','warte'].includes(zustand)&&lvG.visible||zustand==='szene'&&(inWG||lvG.visible))&&!LOL.an&&!RN.an&&!KA.an&&epiL<2;p.g.visible=an;if(!an)return;p.t-=zustand==='spiel'&&!kampf&&!PR.an&&!EN.an?dt:0;
  if(inWG){p.x=WG.x+.55;p.z=WG.z+.75;p.yaw=-2.3;p.sp=0;p.st='sitz'}else{if(abst(p,ich)>13){p.x=ich.x-Math.sin(ich.yaw)*1.2+.4;p.z=ich.z-Math.cos(ich.yaw)*1.2;collide(p,.2)}if(p.st==='sitz')p.st='lauf'}
@@ -127,11 +141,11 @@ function enStart(i){const L=AUFTR.map((a,j)=>j).filter(j=>!(LV.teen&&AUFTR[j][3]
  const zuMaiki=()=>{const w=ich.yaw+1.5708;K_.x=ich.x+Math.sin(w)*.95;K_.z=ich.z+Math.cos(w)*.95;collide(K_,.3);K_.yaw=ich.yaw+.22;K_.fest=1;K_.blickZ={x:K_.x+Math.sin(ich.yaw+.42)*4,y:1.6,z:K_.z+Math.cos(ich.yaw+.42)*4};K_.sp=0;K_.mim={laecheln:.35};ich.mim={traurig:.7,zu:.35};A.fuehr=dt=>lauf(A,A.x+Math.sin(p.w0??=winkel(Zi,A))*3,A.z+Math.cos(p.w0)*3,2.2,dt,5)};
  const tot=t=>{const x=(A.x+Zi.x)/2,z_=(A.z+Zi.z)/2,w=winkel(Zi,A)+1.5708*s0,d=3.6-t*.12;return[x+Math.sin(w)*d,1.55,z_+Math.cos(w)*d,x,1.22,z_]},zwei=t=>{const w=ich.yaw+.38,d=2.15-Math.min(.3,t*.06);return[ich.x+Math.sin(w)*d+Math.cos(ich.yaw)*.3,1.6,ich.z+Math.cos(w)*d-Math.sin(ich.yaw)*.3,(ich.x+K_.x)/2,1.46,(ich.z+K_.z)/2]};
  const mL=a==='Y'&&rnd()<.6?[{k:LV.teen?'oi3':ausTasche('oi',['oi1','oi2']),cam:zwei,tu:zuMaiki}]:[];
- szene([{t:1.7,cam:tot,tu:()=>{gross(NAMEN[a],1.5);git('runter',.4)}},...z.map((k,n)=>n?k:{k,tu:da}),{t:.7,cam:tot},...mL,{k:ausTasche('kl'+a,KL[a==='V'?'vater':'onkel']),cam:zwei,tu:zuMaiki},{t:.9,cam:zwei}],()=>{A.szF=0;if(Bm)Bm.szF=0;K_.fest=0;K_.blickZ=null;K_.mim={};ich.mim={};EN.an=false;EN.t=rnd(45,85);KB.t=U.uT.value+6;gehWeg(A,a);if(Bm)gehWeg(Bm,b);klengDa()},{bleib:1})}
-function enTick(dt){if(EN.an)return;if(zustand==='spiel'&&!kampf)EN.t-=dt;if(EN.t<0&&frei_()&&EN.n<2&&ich.y<=0&&!funkL.length&&!HAUF.length&&PI.st!=='macht')enStart()}
+ szene([{t:1.7,cam:tot,tu:()=>{gross(NAMEN[a],1.5);git('runter',.4)}},...z.map((k,n)=>n?k:{k,tu:da}),{t:.7,cam:tot},...mL,{k:ausTasche('kl'+a,KL[a==='V'?'vater':'onkel']),cam:zwei,tu:zuMaiki},{t:.9,cam:zwei}],()=>{A.szF=0;if(Bm)Bm.szF=0;K_.fest=0;K_.blickZ=null;K_.mim={};ich.mim={};EN.an=false;EN.t=rnd(16,32);KB.t=U.uT.value+6;gehWeg(A,a);if(Bm)gehWeg(Bm,b);klengDa()},{bleib:1})}
+function enTick(dt){if(EN.an)return;if(zustand==='spiel'&&!kampf)EN.t-=dt;if(EN.t<0&&frei_()&&EN.n<3&&ich.y<=0&&(!funkL.length||EN.t<-2)&&(!HAUF.length||EN.t<-6)&&PI.st!=='macht')enStart()}
 
 /* ---------- Alles zusammen ---------- */
-{const k0=kapitel;kapitel=function(i,o){if(PR.an)prostEnde();EN.an=false;EN.n=0;EN.t=rnd(10,34);PR.t=rnd(9,15);PI.t=rnd(16,24);for(const k in NPC){NPC[k].fuehr=null;NPC[k].un.loes.value=0}if(D.zeitA!==(i<2)){D.zeitA=i<2;D.pegel=0}k0(i,o)};
+{const k0=kapitel;kapitel=function(i,o){if(PR.an)prostEnde();EN.an=false;EN.n=0;EN.t=rnd(5,14);PR.t=rnd(9,15);PI.t=rnd(16,24);for(const k in NPC){NPC[k].fuehr=null;NPC[k].un.loes.value=0}if(D.zeitA!==(i<2)){D.zeitA=i<2;D.pegel=0}k0(i,o)};
  const s0=schritt;schritt=function(r){s0(r);const dt=offen()?0:Math.min(r,.05);pegelTick(dt);prostTick(dt,dt);haufenTick(dt);pinaTick(dt);enTick(dt);kbTick(dt)};}
 
 /* ---------- Rückblende: das Geburtstagsgeschenk ---------- */

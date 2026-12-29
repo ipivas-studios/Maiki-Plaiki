@@ -167,7 +167,7 @@ function spkBau(){if(spk)return;spk=new T.Group();const B=new Bau(),{x,z}=SPK;B.
  B.add('lack',cyl(.26,.26,.05,28).rotateX(1.5708),mat4(1.7,2.5,-3.9),'#f4f2ea');B.add('lack',box(.02,.18,.02),mat4(1.7,2.58,-3.86),'#222');B.add('lack',box(.13,.02,.02),mat4(1.76,2.5,-3.86),'#222');B.fertig(spk);
  const S_=(w,h,t,f,s,a,b,c,r=0,g_=.62)=>stell(schrift(w,h,900,(g,W,H)=>{g.fillStyle=f;g.fillRect(0,0,W,H);g.fillStyle=s;g.textAlign='center';g.textBaseline='middle';g.font=`800 ${H*g_}px sans-serif`;g.fillText(t,W/2,H*.54,W*.9)}),x+a,b,z+c,r,0,spk);
  S_(3.4,.6,'Sparkasse','#e8e6e2','#38424e',-1,2.6,-3.9);S_(1.9,.26,'Kontoauszüge','#38424e','#f4f2ea',-1,2.02,-3.9);S_(.5,.14,'Papier leer','#e8c040','#20202a',-1.7,1.62,-3.215,0,.6);
- const o=bong(1);o.rotation.x=Math.PI;o.scale.setScalar(.5);o.position.set(x+2.5,1.10+.458,z-1.95);spk.add(o);scene.add(spk);spk.traverse(o=>{if(o.isMesh)o.frustumCulled=false})}
+ const o=bong(1);o.rotation.x=Math.PI;o.scale.setScalar(.5);o.position.set(x+4.25,1.10+.458,z-2.05);spk.add(o);scene.add(spk);spk.traverse(o=>{if(o.isMesh)o.frustumCulled=false})}
 function spkLicht(){leuchte(SPK.x-1.2,2.8,SPK.z-1.2,0xf4f2ff,24,10);leuchte(SPK.x+2.6,2.7,SPK.z-.2,0xfff0e0,18,9);leuchte(SPK.x-3,2.4,SPK.z+1.6,0xe8f0ff,12,8)}
 // Hut und Urkunde zum Master, Krawatte für die Arbeit
 function masterHut(){const g=new T.Group(),B=new Bau();B.add('stoff',cyl(.100,.104,.075,24),mat4(0,0,0),'#16161c');B.add('stoff',box(.30,.014,.30),mat4(0,.045,0,0,.785),'#16161c');B.add('stoff',ball(.012,8,6),mat4(0,.056,0),'#e0b040');B.add('stoff',rohr([[0,.056,0,.004],[.12,.056,.05,.004],[.135,-.05,.06,.004]],5),null,'#e0b040');B.add('stoff',cyl(.006,.014,.05,8),mat4(.135,-.07,.06),'#e0b040');B.fertig(g);return g}
