@@ -12,7 +12,7 @@ Das Spiel braucht einen kleinen Webserver, ein Doppelklick auf `index.html` reic
 python3 -m http.server 8000
 ```
 
-Dann `http://localhost:8000` öffnen. three.js kommt aus dem Internet.
+Dann `http://localhost:8000` öffnen. three.js kommt aus dem Internet. Die Physik der Schleuder rechnet planck.js (MIT-Lizenz, `planck-LICENSE.txt`).
 
 ## Aufbau
 
