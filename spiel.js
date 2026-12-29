@@ -6,7 +6,7 @@ const abst=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z),winkel=(a,b)=>Math.atan2(b.x-a.x,b
 
 /* ---------- Speicherstand ---------- */
 const NEU=()=>({bong:1,kap:0,k:0,ects:0,up:{},form:{},plek:[],noten:[],tode:0,zeit:0,intro:0,ende:0});let D=NEU();
-const sichern=()=>LSs('stand2',JSON.stringify(D)),LSs=(k,v)=>{try{v===null?localStorage.removeItem('maiki.'+k):localStorage.setItem('maiki.'+k,v)}catch{}},LSg=k=>{try{return localStorage.getItem('maiki.'+k)}catch{return null}};
+const sichern=()=>window.TEST||LSs('stand2',JSON.stringify(D)),LSs=(k,v)=>{try{v===null?localStorage.removeItem('maiki.'+k):localStorage.setItem('maiki.'+k,v)}catch{}},LSg=k=>{try{return localStorage.getItem('maiki.'+k)}catch{return null}};
 const lade=()=>{try{const s=JSON.parse(LSg('stand2'));return s&&{...NEU(),...s}}catch{return null}};
 HART=LSg('hart')==='1'?1.5:1;
 const up=k=>D.up[k]||0;

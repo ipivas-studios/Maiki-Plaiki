@@ -21,3 +21,5 @@ Dann `http://localhost:8000` öffnen. three.js kommt aus dem Internet. Die Physi
 
 Die Engine stammt aus [Die Dino-Kassette VI](https://github.com/ipivas-studios/Dino-VI).
 Dies ist ein Spaß-Projekt und hat mit den genannten Spielen und Firmen nichts zu tun.
+
+Mit `#test` am Ende der Adresse gibt es im Titel den Knopf „Abschnitte testen“ (`test.js`).

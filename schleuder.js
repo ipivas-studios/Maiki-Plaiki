@@ -137,5 +137,6 @@ schleuderTick=function(dt){S_.t+=dt;S_.dt=dt;if(S_.start>0)S_.start-=dt;if(S_.sc
  if(rnd()<dt*30)for(const x of[-9.4,8,29])teil(X0+x+rnd(-.3,.3),1.6,-7+rnd(-.3,.3),rnd(-.1,.1),rnd(1.2,2.4),0,rnd(.5,.9),rnd()<.5?'#ff7a20':'#ffc040',rnd(.3,.55),-1);
  // Leute
  ich.x=lerp(ich.x,X0-1.7+(S_.ph==='ziel'?S_.zx*.45:0),Math.min(1,dt*10));ich.sp=0;ich.blickZ={x:X0+14,y:3+(S_.ph==='ziel'?-S_.zy:0),z:0};ich.anim(dt);npcTick(dt);if(hT>0&&(hT-=dt)<=0)$('slH').hidden=true};
+S_.burg=burg;S_.sieg=()=>{for(const k of[...koerper_])if(k.t==='a')weg_(k)};
 S_.test={BURG,GESCH,K:()=>koerper_,zieh,schiess,extra,laden,rest};
 })();

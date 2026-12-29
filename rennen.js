@@ -125,4 +125,5 @@ rennTick=function(dt){R_.t+=dt;{const j=Math.abs(joy.x)>.55?Math.sign(joy.x):0,k
  tor.rotation.z=Math.sin(U.uT.value*.8)*.05;if(R_.z>=R_.L&&R_.ph==='lauf')ziel();
  // Anzeige
  if(hT>0&&(hT-=dt)<=0)$('rnH').hidden=true;const HU_=R_.hu??={},se=(k,v,f)=>{if(HU_[k]!==v){HU_[k]=v;f(v)}};se('b',Math.round(clamp(p,0,1)*200)/2,v=>$('rnB').firstChild.style.width=v+'%');se('n',R_.n,v=>$('rnN').firstChild.textContent=v);const x=R_.mag>0?'Gravitation '+Math.ceil(R_.mag):R_.nah>0&&R_.ph==='lauf'?'Sie sind dicht hinter dir!':R_.w<30?'Müde! Schnapp dir eine Mate':'';se('x',x,v=>$('rnX').textContent=v)};
+R_.sieg=()=>{if(R_.ph==='auf')R_.ph='lauf';if(R_.ph==='lauf')R_.z=R_.L-1};
 })();
