@@ -1,3 +1,9 @@
+// Handy: kein Zoom durch Doppeltipp oder zwei Finger. Der zweite schnelle Tipp zählt als normaler Knopfdruck
+(()=>{let zeit=0,x=0,y=0;const o={passive:false,capture:true},halt=e=>e.cancelable&&e.preventDefault();
+addEventListener('touchstart',e=>{const t=e.changedTouches[0];x=t.clientX;y=t.clientY},{passive:true,capture:true});
+addEventListener('touchmove',e=>{if(e.touches.length>1)halt(e)},o);
+addEventListener('touchend',e=>{const n=Date.now(),t=e.changedTouches[0],schnell=n-zeit<400;zeit=n;if(!schnell||!e.cancelable||e.target.closest?.('select,input'))return;e.preventDefault();if(Math.hypot(t.clientX-x,t.clientY-y)<12&&!e.touches.length)e.target.closest?.('button,a,label')?.click()},o);
+for(const k of['gesturestart','gesturechange','dblclick'])addEventListener(k,halt,o)})();
 // Startet die 3D-Bibliothek, lädt Modelle und Bilder und danach die Spieldateien der Reihe nach.
 import * as DREI from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
