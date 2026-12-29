@@ -1,0 +1,43 @@
+// Partikel, die komplett auf der Grafikkarte laufen: jedes Teilchen kennt nur seine Zufallszahl, den Ort rechnet der Vertex-Schattierer
+const PA={bo:{value:0},art:{value:new T.Vector4()},kasten:{value:new T.Vector3(18,6,18)},sm:{value:null},sM:{value:new T.Matrix4()},hoehe:{value:600},innen:{value:0},mitte:{value:new T.Vector3()},uT:U.uT,uSR:U.uSR,uSC:U.uSC,uWind:U.uWind,uGlut:U.uGlut,umg:{value:new T.Color()},feuer:{value:new T.Vector3()},rauch:{value:0},fogc:{value:new T.Color()}};
+// Liegt das Teilchen in der Sonne? Blick in die Schattenkarte
+const PLICHT=`uniform sampler2D sm;uniform mat4 sM;uniform float innen,bo;
+float pud(vec4 v){return dot(v,vec4(255./256.,255./256./256.,255./256./65536.,1./16777216.));}
+float sonnig(vec3 p){if(innen>.5)return .35;vec4 c=sM*vec4(p,1.);c.xyz/=c.w;if(c.x<0.||c.x>1.||c.y<0.||c.y>1.)return .6;return step(c.z-.0006,pud(texture2D(sm,c.xy)));}
+`;
+// 1. Staub und Pollen (art.x), Glut und Asche (art.y), Glühwürmchen (art.z)
+const staubM=new T.ShaderMaterial({transparent:true,depthWrite:false,blending:T.AdditiveBlending,uniforms:PA,vertexShader:PLICHT+`attribute vec4 z;uniform vec4 art;uniform vec3 kasten,uSR,uSC,uGlut,umg;uniform float uT,uWind,hoehe;varying vec3 vC;varying float vW;
+void main(){float g=art.x+art.y+art.z+.001,w=z.w*max(g,1.);vec3 B=kasten;vec3 s=z.xyz*B;float r=fract(z.w*977.3),r2=fract(z.x*431.7);float typ=w<art.x?0.:w<art.x+art.y?1.:w<art.x+art.y+art.z?2.:3.;
+ vec3 v=typ<.5?vec3(.16*uWind,-.025-.03*r,.11*uWind):typ<1.5?vec3(.35*uWind,.45+.9*r,.2*uWind):vec3(0.);
+ vec3 p=s+v*uT;p+=vec3(sin(uT*(.31+r*.4)+r*40.+p.y*1.7),sin(uT*(.27+r2*.3)+r2*31.)*.6,cos(uT*(.23+r*.35)+r2*50.+p.y*1.3))*(typ<.5?.22:typ<1.5?.4:.9);
+ if(typ>1.5&&typ<2.5)B.y=1.7;p.y=mod(p.y,B.y);p.xz=cameraPosition.xz+mod(p.xz-cameraPosition.xz+B.xz*.5,B.xz)-B.xz*.5;if(innen>.5)p.y=mod(p.y,2.7);
+ vec4 m=viewMatrix*vec4(p+vec3(0.,bo,0.),1.);float d=-m.z;vec3 V=normalize(p-cameraPosition);float vor=max(dot(V,uSR),0.);float rand=smoothstep(.5,.40,abs(p.x-cameraPosition.x)/B.x)*smoothstep(.5,.40,abs(p.z-cameraPosition.z)/B.z)*smoothstep(0.,.25,p.y)*(innen>.5?1.:smoothstep(B.y,B.y*.8,p.y));
+ float gr;if(typ<.5){gr=.007+.010*r*r;float li=sonnig(p);float fl=.6+.4*sin(uT*(1.+r*2.)+r2*60.);vC=(uSC*li*(.045+1.0*pow(vor,6.)+.18*vor)+umg*.10)*fl*1.5;if(innen>.5)vC=vec3(1.,.74,.42)*.20*fl;}
+ else if(typ<1.5){float gl=step(.42,r2);gr=mix(.016,.010+.012*r,gl);float leb=1.-p.y/B.y;vC=mix(umg*.35,vec3(5.5,1.5,.25)*leb*(.4+.6*sin(uT*(6.+r*9.)+r2*70.)*.5+.5),gl);}
+ else{gr=.03;float b=pow(max(0.,sin(uT*(.55+r*.5)+r2*90.)),3.);vC=vec3(1.5,2.1,.35)*b*2.2;}
+ float px=gr*hoehe/max(d,.05);float mi=max(px,1.6);vC*=rand*smoothstep(.25,.9,d)*min(1.,(px*px)/(mi*mi));vW=typ;gl_PointSize=min(mi*(typ>1.5?3.:1.4),46.);if(px>14.)vC*=14./px;gl_Position=typ>2.5?vec4(2.,2.,2.,1.):projectionMatrix*m;}`,
+fragmentShader:`varying vec3 vC;varying float vW;void main(){float d=length(gl_PointCoord-.5)*2.;if(d>1.)discard;float a=vW>1.5?pow(1.-d,3.)+smoothstep(.3,.1,d):smoothstep(1.,.35,d);gl_FragColor=vec4(vC*a,1.);}`});
+// 2. Blätter (oder Ascheflocken im Krater), taumeln zu Boden
+const laubfM=new T.ShaderMaterial({side:T.DoubleSide,uniforms:PA,vertexShader:PLICHT+`attribute vec4 z;uniform vec4 art;uniform float uT,uWind;varying vec2 vU;varying vec3 vN,vF,vP;varying float vL;
+mat3 dreh(vec3 a,float w){float s=sin(w),c=cos(w),o=1.-c;return mat3(o*a.x*a.x+c,o*a.x*a.y+a.z*s,o*a.z*a.x-a.y*s,o*a.x*a.y-a.z*s,o*a.y*a.y+c,o*a.y*a.z+a.x*s,o*a.z*a.x+a.y*s,o*a.y*a.z-a.x*s,o*a.z*a.z+c);}
+void main(){vec3 B=vec3(26.,7.5,26.);float r=fract(z.w*917.1),T_=uT*(.42+.35*r);float fall=z.y*B.y-T_;float y=mod(fall,B.y+3.)-3.;/* 3 m Weg am Boden liegen */ float lieg=step(y,.015);float t=lieg>.5?(uT-(.015-y)/(.42+.35*r)):uT;y=max(y,.015);
+ vec3 p=vec3(z.x*B.x+(.55*uWind)*t+sin(t*1.3+r*30.)*.55,y,z.z*B.z+(.32*uWind)*t+cos(t*1.1+r*17.)*.55);p.xz=cameraPosition.xz+mod(p.xz-cameraPosition.xz+B.xz*.5,B.xz)-B.xz*.5;
+ float d=length(p-cameraPosition);float da=step(z.w*1.02,art.w)*smoothstep(13.,10.,length(p.xz-cameraPosition.xz));mat3 R=dreh(normalize(vec3(r-.5,.35,z.x-.5)),t*(1.6+2.*r)+r*40.);if(lieg>.5)R=dreh(vec3(0.,1.,0.),r*40.)*dreh(vec3(1.,0.,0.),1.45);
+ float g=(.026+.022*fract(r*7.))*da*smoothstep(.35,1.,d);vec3 q=R*vec3(position.x*g*.62,position.y*g,(position.x*position.x*.25+position.y*position.y*.18)*g);p+=q;vN=R*vec3(0.,0.,1.);vP=p;vU=position.xy;vL=sonnig(p);
+ vF=mix(mix(vec3(.42,.16,.03),vec3(.52,.33,.05),fract(r*3.)),vec3(.20,.22,.05),step(.72,fract(r*5.)));if(art.y>.6)vF=mix(vF,vec3(.09,.08,.08),.85);gl_Position=projectionMatrix*viewMatrix*vec4(p+vec3(0.,bo,0.),1.);}`,
+fragmentShader:`uniform vec3 uSR,uSC,umg,fogc;varying vec2 vU;varying vec3 vN,vF,vP;varying float vL;void main(){float y=vU.y,w=.95*pow(max(0.,1.-y*y),.75)*(1.-.22*y)*(1.+.10*sin(y*26.+abs(vU.x)*6.));float x=abs(vU.x);if(x>w)discard;float ader=smoothstep(.06,.0,x)*.5+smoothstep(.12,.0,abs(fract((y-x*.7)*4.)-.5))*.2;vec3 n=normalize(vN)*(gl_FrontFacing?1.:-1.);float nl=dot(n,uSR);vec3 c=vF*(1.-ader*.45);vec3 l=umg*(.75+.25*n.y)+uSC*vL*(max(nl,0.)+max(-nl,0.)*.65*vec3(1.2,1.,.4))*.3183;gl_FragColor=vec4(mix(fogc,c*l,exp(-length(vP-cameraPosition)*.012)),1.);}`});
+// 3. Rauch über dem Lagerfeuer
+const qualmM=new T.ShaderMaterial({transparent:true,depthWrite:false,uniforms:PA,vertexShader:`attribute vec4 z;uniform vec3 feuer;uniform float uT,uWind;varying vec2 vU;varying float vA,vS;void main(){float l=fract(uT*.085+z.w),g=.22+l*1.9;vec3 p=feuer+vec3(0.,.75,0.)+vec3(l*l*2.4*uWind+sin(uT*.7+z.x*20.+l*5.)*.22*l,l*4.6,l*l*1.4*uWind+cos(uT*.6+z.y*20.+l*4.)*.22*l);float w=z.x*6.28+uT*.12*(z.y-.5);vec2 q=mat2(cos(w),sin(w),-sin(w),cos(w))*position.xy*g;vec4 m=viewMatrix*vec4(p,1.);m.xy+=q;vU=position.xy;vS=z.z*20.;vA=smoothstep(0.,.12,l)*pow(1.-l,1.6)*smoothstep(.6,2.2,-m.z);gl_Position=projectionMatrix*m;}`,
+fragmentShader:RAUSCHEN+`uniform vec3 umg,uGlut;uniform float uT,rauch;varying vec2 vU;varying float vA,vS;void main(){float d=length(vU);float n=fbm(vU*1.7+vS+vec2(0.,-uT*.25),3);float a=smoothstep(1.,.15,d+n*.75)*vA*rauch*.5;if(a<.004)discard;gl_FragColor=vec4(umg*.62+uGlut*.05+vec3(1.,.42,.12)*.16*vA*(1.-vU.y*.4),a);}`});
+const paG=new T.Group();scene.add(paG);let staubP,laubP,rauchP;
+function paBau(){for(const o of[staubP,laubP,rauchP])if(o){paG.remove(o);o.geometry.dispose()}const zz=n=>{const a=new Float32Array(n*4);for(let i=0;i<n;i++){a[i*4]=Math.random();a[i*4+1]=Math.random();a[i*4+2]=Math.random();a[i*4+3]=(i+.5)/n}return a};
+ const[a,b,c]=[[400,60,0],[2000,240,16],[4200,420,22],[7000,700,30]][QI];const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(new Float32Array(a*3),3));g.setAttribute('z',new T.BufferAttribute(zz(a),4));staubP=new T.Points(g,staubM);
+ const inst=(n,geo,m)=>{const q=new T.InstancedBufferGeometry();q.index=geo.index;q.setAttribute('position',geo.attributes.position);q.setAttribute('z',new T.InstancedBufferAttribute(zz(n),4));q.instanceCount=n;return new T.Mesh(q,m)};
+ laubP=inst(b,new T.PlaneGeometry(2,2,2,4),laubfM);rauchP=inst(c,new T.PlaneGeometry(2,2),qualmM);rauchP.renderOrder=3;staubP.renderOrder=4;for(const o of[staubP,laubP,rauchP]){o.frustumCulled=false;paG.add(o)}}
+beiQ.push(paBau);
+// Staub, Glut, Glühwürmchen, Blätter je Stimmung (Anteil der Teilchen)
+const PART={leere:[.35,.18,.05,0],null:[.1,.9,0,0],stadt:[.75,0,0,.8],grau:[.35,0,0,.5],nacht:[.35,.35,.02,.55],krater:[.15,.8,0,.8],ruhe:[.45,.06,.05,.4],heimweg:[.15,0,.07,.35],morgen:[1,0,0,.25],band:[.7,0,0,.4]};
+function partikelTick(dt){const a=PART[stZ]||PART.stadt,z=PA.art.value,i=!!innen,k=i!==partikelTick.i?1:1-Math.exp(-dt*1.2);partikelTick.i=i;z.x+=((i?.35:a[0])-z.x)*k;z.y+=((i?0:a[1])-z.y)*k;z.z+=((i?0:a[2])-z.z)*k;z.w+=((i?0:a[3])-z.w)*k;PA.innen.value=i?1:0;PA.bo.value=boden(camera.position.x,camera.position.z);
+ PA.sm.value=sun.shadow.map?.texture||null;PA.sM.value.copy(sun.shadow.matrix);if(!PA.sm.value)PA.innen.value=1;PA.hoehe.value=(ZL.s?.height||600)/(2*Math.tan(camera.fov*Math.PI/360));PA.umg.value.copy(hemi.color).multiplyScalar(scene.environmentIntensity*.42);PA.fogc.value.copy(scene.fog.color);
+ rauchP.visible=!i&&QI>0&&typeof FEUER!=='undefined'&&(U.uR.value>0||stZ==='stadt'||stZ==='ruhe'||stZ==='heimweg')&&stZ!=='krater';if(rauchP.visible){PA.feuer.value.set(FEUER.x,0,FEUER.z);PA.rauch.value=1}laubP.visible=!i&&z.w>.02;
+ const V=volM.uniforms,t=U.uT.value;if(i){V.feuer.value.set(RX,2.1,RZ);V.feuerF.value.setRGB(1.6,1.05,.5)}else if(typeof FEUER!=='undefined'&&stZ!=='morgen'&&stZ!=='band'&&stZ!=='krater'){V.feuer.value.set(FEUER.x,.95,FEUER.z);const s=(stZ==='stadt'?.5:1)*(3.4+Math.sin(t*11)*.5+Math.sin(t*23)*.4);V.feuerF.value.setRGB(s,s*.40,s*.11)}else V.feuerF.value.setRGB(0,0,0)}

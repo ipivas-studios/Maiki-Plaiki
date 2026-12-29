@@ -1,0 +1,35 @@
+// Werkzeuge zum Bauen der Welt: Formen, Stoffe, Sammelnetz (aus der Dino-VI-Engine)
+const BI=window.BILD,MO=window.MODELL;const _wq=new T.Quaternion(),_wv=new T.Vector3(),_ws=new T.Vector3();
+const circles=[];
+const aussenG=new T.Group();scene.add(aussenG);
+const mat4=(x=0,y=0,z=0,rx=0,ry=0,rz=0,sx=1,sy=sx,sz=sx)=>new T.Matrix4().compose(new T.Vector3(x,y,z),new T.Quaternion().setFromEuler(new T.Euler(rx,ry,rz)),new T.Vector3(sx,sy,sz));
+const box=(x,y,z)=>new T.BoxGeometry(x,y,z),rbox=(x,y,z,r=.02,s=1)=>new T.RoundedBoxGeometry(x,y,z,s,Math.min(r,x/2.1,y/2.1,z/2.1)),cyl=(a,b,h,n=14,o=false)=>new T.CylinderGeometry(a,b,h,n,1,o),ball=(r,a=16,b=12)=>new T.SphereGeometry(r,a,b);
+let _saat=7;const zuf=()=>(_saat=(_saat*16807)%2147483647)/2147483647,zr=(a,b)=>a+zuf()*(b-a);
+// Wellenrauschen für verformte Steine und Hügel
+const hash3=(x,y,z)=>{const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453;return s-Math.floor(s)};
+function n3(x,y,z){const X=Math.floor(x),Y=Math.floor(y),Z_=Math.floor(z),f=v=>v*v*(3-2*v),u=f(x-X),v=f(y-Y),w=f(z-Z_);let r=0;for(let i=0;i<8;i++){const a=i&1,b=i>>1&1,c=i>>2;r+=hash3(X+a,Y+b,Z_+c)*(a?u:1-u)*(b?v:1-v)*(c?w:1-w)}return r*2-1}
+const fbm=(x,y,z,o=4)=>{let s=0,a=1;for(let i=0;i<o;i++){s+=n3(x,y,z)*a;x*=2.03;y*=2.03;z*=2.03;a*=.5}return s};
+function stein(r,saat,d=3,stark=.42){let g=new T.IcosahedronGeometry(1,d);g.deleteAttribute('uv');g.deleteAttribute('normal');g=T.mergeVertices(g);const p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),f=1+fbm(x*1.3+saat,y*1.3,z*1.3)*stark-Math.abs(n3(x*3+saat,y*3,z*3))*.12;p.setXYZ(i,x*f*r,y*f*r*.8,z*f*r)}g.computeVertexNormals();return g}
+// Rohr entlang von Punkten [x,y,z,Radius]
+function rohr(P,n=10,zu=true){const m=P.length,p=[],no=[],uv=[],I=[];const v=P.map(q=>new T.Vector3(q[0],q[1],q[2]));let nr=null,l=0;for(let i=0;i<m;i++){const t=v[Math.min(i+1,m-1)].clone().sub(v[Math.max(i-1,0)]).normalize();if(!nr){nr=new T.Vector3(0,0,1);if(Math.abs(t.z)>.9)nr.set(1,0,0)}nr.sub(t.clone().multiplyScalar(nr.dot(t))).normalize();const b=t.clone().cross(nr);if(i)l+=v[i].distanceTo(v[i-1]);for(let j=0;j<=n;j++){const a=j/n*6.2832,o=nr.clone().multiplyScalar(Math.cos(a)).addScaledVector(b,Math.sin(a));p.push(v[i].x+o.x*P[i][3],v[i].y+o.y*P[i][3],v[i].z+o.z*P[i][3]);no.push(o.x,o.y,o.z);uv.push(j/n*P[0][3]*6.28,l);if(i<m-1&&j<n){const k=i*(n+1)+j;I.push(k,k+1,k+n+1,k+1,k+n+2,k+n+1)}}}const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('normal',new T.Float32BufferAttribute(no,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(I);
+ const w=new T.Vector3().fromBufferAttribute(g.attributes.position,I[0]),a=new T.Vector3().fromBufferAttribute(g.attributes.position,I[1]).sub(w),c=new T.Vector3().fromBufferAttribute(g.attributes.position,I[2]).sub(w);if(a.cross(c).dot(new T.Vector3().fromBufferAttribute(g.attributes.normal,0))<0)for(let i=0;i<I.length;i+=3)[I[i+1],I[i+2]]=[I[i+2],I[i+1]],g.setIndex(I);return g}
+const kurve=(pts,n,r)=>{const c=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));return[...Array(n+1)].map((_,i)=>{const p=c.getPoint(i/n);return[p.x,p.y,p.z,typeof r==='function'?r(i/n):r]})};
+
+const std=(o)=>new T.MeshStandardMaterial({vertexColors:true,roughness:.85,...o});const nsc=v=>new T.Vector2(v,v);
+const STOFF={holz:std({map:BI.holz,normalMap:BI.holz_n,roughnessMap:BI.holz_r,roughness:1}),fels:std({map:BI.fels,normalMap:BI.fels_n,normalScale:nsc(1.2),roughnessMap:BI.fels_r,roughness:1}),
+ ziegel:std({map:BI.ziegel,normalMap:BI.ziegel_n,roughnessMap:BI.ziegel_r,roughness:1}),putz:std({map:BI.putz,normalMap:BI.putz_n,roughnessMap:BI.putz_r,roughness:1}),platten:std({map:BI.platten,normalMap:BI.platten_n,roughnessMap:BI.platten_r,roughness:1}),wiese:std({map:BI.wiese,normalMap:BI.wiese_n,roughnessMap:BI.wiese_r,roughness:1}),asphalt:std({map:BI.asphalt,normalMap:BI.asphalt_n,roughnessMap:BI.asphalt_r,roughness:1}),erde:std({map:BI.erde,normalMap:BI.erde_n,roughnessMap:BI.erde_r,roughness:1}),
+ lack:std({roughness:.92,roughnessMap:BI.metall_r,normalMap:BI.metall_n,normalScale:nsc(.22)}),metall:std({metalness:.92,roughness:.88,roughnessMap:BI.metall_r,normalMap:BI.metall_n,normalScale:nsc(.5)}),gummi:std({roughness:1.7,roughnessMap:BI.metall_r}),stoff:std({roughness:1,roughnessMap:BI.stoff_r,normalMap:BI.stoff_n,normalScale:nsc(.8)}),licht:new T.MeshBasicMaterial({vertexColors:true})};
+STOFF.holz.color.setRGB(2.1,2.55,3.1);STOFF.fels.color.setRGB(1.5,1.55,1.65);const UVS={ziegel:.5,putz:.4,platten:.5,wiese:.35,asphalt:.3,erde:.3,holz:.72,fels:.55,gummi:1.2,lack:.6,metall:.6,stoff:2.4};
+// Sammelt Einzelteile und backt sie je Stoff und Sektor zu wenigen großen Netzen zusammen
+class Bau{
+ constructor(o={}){this.t={};this.ort=new T.Matrix4();this.m=[0,0,0];this.o=o}
+ stelle(x,z,r=0,modus=0,y=0){this.ort=mat4(x,y,z,0,r,0);this.m=[x,z,modus];return this}
+ add(st,g,m=null,f='#fff',uv){const k=st+(this.o.sektor?Math.floor((Math.atan2(this.m[1],this.m[0])+3.1416)/6.2833*7.999):'');const z=this.t[k]??={st,p:[],n:[],c:[],u:[],i:[],m:[]};const P=g.attributes.position,N=g.attributes.normal,A=g.attributes.uv,mm=new T.Matrix4().copy(this.ort);if(m)mm.multiply(m);const nm=new T.Matrix3().getNormalMatrix(mm),v=new T.Vector3(),w=new T.Vector3(),b=z.p.length/3,s=uv===0?0:uv||UVS[st]||1,ox=zuf(),oy=zuf(),c=typeof f==='function'?null:_fc.set(f).clone(),wf=typeof f==='function'?new T.Color():null;
+  for(let i=0;i<P.count;i++){v.fromBufferAttribute(P,i);w.fromBufferAttribute(N,i);if(s){const ax=Math.abs(w.x),ay=Math.abs(w.y),az=Math.abs(w.z);const[a,e]=ay>ax&&ay>az?[v.x,-v.z]:ax>az?[v.z*Math.sign(-w.x||1),v.y]:[v.x*Math.sign(w.z||1),v.y];z.u.push(a*s+ox,e*s+(st==='dach'||st==='ziegel'?0:oy))}else z.u.push(A?A.getX(i):0,A?A.getY(i):0);const q=c||f(wf,v.x,v.y,v.z);z.c.push(q.r,q.g,q.b);v.applyMatrix4(mm);w.applyMatrix3(nm).normalize();z.p.push(v.x,v.y,v.z);z.n.push(w.x,w.y,w.z);z.m.push(...this.m)}
+  const I=g.index;if(I)for(let i=0;i<I.count;i++)z.i.push(b+I.getX(i));else for(let i=0;i<P.count;i++)z.i.push(b+i);return this}
+ fertig(ziel=aussenG){const L=[];for(const k in this.t){const z=this.t[k],g=new T.BufferGeometry(),F=(a,n)=>new T.Float32BufferAttribute(a,n);g.setAttribute('position',F(z.p,3));g.setAttribute('normal',F(z.n,3));g.setAttribute('color',F(z.c,3));g.setAttribute('uv',F(z.u,2));g.setIndex(z.i);const s=this.o.sinkt&&z.st!=='glas';if(s)g.setAttribute('mitte',F(z.m,3));const o=new T.Mesh(g,s?STOFF[z.st]:STOFF[z.st]);o.castShadow=!['licht','glas'].includes(z.st)&&this.o.schatten!==false;o.receiveShadow=true;ziel.add(o);L.push(o)}this.t={};return L}}
+const LP=[0,1,2,3].map(()=>{const l=new T.PointLight(0xff8a35,0,16,1.7);scene.add(l);return l});let lichtW=[];
+const leuchte=(x,y,z,f,i,d=16)=>lichtW.push([x,y,z,f,i,d]);
+function lichterTick(){LP.forEach((l,i)=>{const w=lichtW[i];if(w){l.position.set(w[0],w[1],w[2]);l.color.set(w[3]);l.intensity=w[4];l.distance=w[5]}else l.intensity=0});lichtW=[]}
+
+const boden=()=>0;
