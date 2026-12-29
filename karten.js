@@ -42,9 +42,9 @@ const C_={
 for(const k in C_)C_[k].id=k;
 const mal=o=>Object.entries(o).flatMap(([k,n])=>Array(n).fill(k));
 const DECK={M:mal({schuh:2,mate:2,schneidern:1,pina:2,toaster:2,finger:2,spucke:1,janosch:2,roggo:2,queue:1,headbang:1,klengbert:1,beejay:1,fass:1,karre:1,emo:1,master:1}),
- N:mal({dreieck:4,elektron:2,auge:2,kapuze:3,kreide:3,nachsitzen:1,schlaflied:1,photon:1,muede:2,klausur:2,pyramide:1}),
+ N:mal({dreieck:5,elektron:3,auge:3,kapuze:3,kreide:3,nachsitzen:1,schlaflied:1,photon:1,muede:1,klausur:1}),
  Q:mal({toaster:4,elektron:2,kaese:2,kaesewurf:2,dixi:2,kapuze:2,turbotoaster:3,photon:2,kreide:2,klausur:1})};
-const GEG={N:{n:'Der Illuminat',b:'illuminat',l:22,kn:'Einschläfern',kt:'1 Schaden an Maiki',phase:1},Q:{n:'Dr. Queue',b:'queue',l:22,kn:'Toasten',kt:'1 Schaden an Maiki'}};
+const GEG={N:{n:'Der Illuminat',b:'illuminat',l:18,kn:'Einschläfern',kt:'1 Schaden an Maiki',phase:1},Q:{n:'Dr. Queue',b:'queue',l:22,kn:'Toasten',kt:'1 Schaden an Maiki'}};
 let S1,S2,wahl=null,zugN=0,dran=null,ende_=0,lauf_=0,uhr=0,gesagt={},frei=false,verl=0,lz=0,anl=false;
 const warte=ms=>new Promise((ok,nein)=>{const n=lauf_;const f=()=>{if(n!==lauf_)return nein(0);if(offen())return setTimeout(f,120);ok()};setTimeout(f,ms)}),zufall=L=>L[Math.random()*L.length|0],misch=L=>{for(let i=L.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[L[i],L[j]]=[L[j],L[i]]}return L};
 /* ---------- Oberfläche ---------- */
@@ -91,7 +91,7 @@ function rufe_(s,id,o={}){if(s.feld.length>=5)return null;const c=C_[id],d={c,s,
 function heile(s,n){const v=Math.min(n,s.m-s.l);s.l+=v;zahl(s,'+'+v,'gut');S.heil()}
 function schaden(z,n){if(!z||z.l<=0||ende_)return;if(z.held&&z.ru>0){const r=Math.min(z.ru,n);z.ru-=r;n-=r}z.l-=n;zahl(z,'-'+n);const e=ort(z);if(e){e.classList.remove('weh_');void e.offsetWidth;e.classList.add('weh_')}if(ac)knall(Math.min(1.3,.4+n*.12),n>3?'holz':'');kick.w=Math.min(.12,n*.02)}
 async function raeumAuf(){for(let r=0;r<6;r++){const T_=[...S1.feld,...S2.feld].filter(d=>d.l<=0);if(!T_.length)break;for(const d of T_){d.el?.classList.add('tot_')}S.stein();await warte(330);for(const d of T_){d.s.feld=d.s.feld.filter(q=>q!==d);d.el?.remove()}for(const d of T_)d.c.nach?.(d.s);male()}
- if(S2.phase&&S2.l>0&&S2.l<=S2.m/2){S2.phase=0;S2.ru+=6;gross('Das Auge öffnet sich',2);S.bruell(.8);sage('kn10',1);rufe_(S2,'auge',{mued:1});male();await warte(1300)}
+ if(S2.phase&&S2.l>0&&S2.l<=S2.m/2){S2.phase=0;S2.ru+=3;gross('Das Auge öffnet sich',2);S.bruell(.8);sage('kn10',1);rufe_(S2,'auge',{mued:1});male();await warte(1300)}
  if(!ende_&&(S1.l<=0||S2.l<=0)){ende_=1;male();await warte(500);S1.l<=0?verloren():gewonnen();throw 0}}
 // gesprochen wird nur, wenn gerade Ruhe ist
 function sage(k,wichtig){if(satzT>0&&!wichtig)return false;if(gesagt[k]&&!wichtig)return false;gesagt[k]=1;sag(k);return true}
@@ -108,9 +108,9 @@ async function gegnerZug(){const s=S2,g=S1;await warte(700);if(rnd()<.3)sage(zuf
  for(let i=0;i<9;i++){const dir=()=>!wachen(g).length?s.feld.filter(kannAngr).reduce((a,d)=>a+d.a,0):0;let best=null,bw=.4;for(const h of s.hand){if(!spielbar(s,h))continue;const c=h.c;let w=0,z=null;
    if(c.l)w=c.a+c.l*.7+c.k*.5+(c.wache&&s.l<14?3:0);else if(c.id==='schlaflied'){w=g.feld.reduce((a,d)=>a+(d.l<=2?wert(d)+1:1),0)-3}else if(c.z){const L=c.z==='diener'?g.feld:[...g.feld,g];const n=c.id==='nachsitzen'?2:3;for(const q of L){const v=q.held?(q.l+q.ru<=n?99:n*.9):Math.min(q.l,n)*.8+(q.l<=n?wert(q):0)+(c.id==='nachsitzen'?q.a*.6:0);if(v>w){w=v;z=q}}w-=1}else if(c.id==='muede')w=g.l<=3?99:3.4;else if(c.id==='kaese')w=s.l<s.m-3?4:1.2;
    w-=(s.mana-c.k)*.12;if(w>bw){bw=w;best=[h,z]}}
-  if(!best)break;await spiele(s,best[0],best[1]);if(rnd()<.25)kl('kgegner',1);await warte(420)}
- if(!s.kraft&&s.mana>=2){await kraft(s,g);await warte(250)}
- for(let i=0;i<8;i++){const A=s.feld.filter(kannAngr);if(!A.length)break;const W=wachen(g),ges=A.reduce((a,d)=>a+d.a,0);let zug=null;if(!W.length&&ges>=g.l+g.ru)zug=[A[0],g];else{let bw=-9;for(const d of A)for(const z of W.length?W:[...g.feld,g]){let v;if(z.held)v=d.a*1.05+(s.l>g.l?1:0);else{v=(d.a>=z.l?wert(z)*1.35:d.a*.45)-(z.a>=d.l?wert(d)*.95:z.a*.3)}if(v>bw){bw=v;zug=[d,z]}}}if(!zug)break;await angriff(zug[0],zug[1]);await warte(260)}
+  if(!best||i>0&&rnd()<.35)break;await spiele(s,best[0],best[1]);if(rnd()<.25)kl('kgegner',1);await warte(420)}
+ if(!s.kraft&&s.mana>=2&&rnd()<.6){await kraft(s,g);await warte(250)}
+ for(let i=0;i<8;i++){const A=s.feld.filter(kannAngr);if(!A.length)break;const W=wachen(g),ges=A.reduce((a,d)=>a+d.a,0);let zug=null;if(!W.length&&ges>=g.l+g.ru)zug=[A[0],g];else{let bw=-9;for(const d of A)for(const z of W.length?W:[...g.feld,g]){let v;if(z.held)v=d.a*1.05+(s.l>g.l?1:0);else{v=(d.a>=z.l?wert(z)*1.35:d.a*.45)-(z.a>=d.l?wert(d)*.95:z.a*.3)}if(v>bw){bw=v;zug=[d,z]}}if(rnd()<.15){zug[0].hat=1;continue}}if(!zug)break;await angriff(zug[0],zug[1]);await warte(260)}
  await warte(300);await endeZug(s)}
 /* ---------- Eingabe: antippen und Ziel antippen, oder ziehen ---------- */
 const tue=async f=>{if(KA.stumm||dran!==S1||ende_)return;KA.stumm=true;male();try{await f();KA.stumm=false;male()}catch(e){if(e)console.error(e)}};
@@ -131,9 +131,9 @@ const zugEnde=()=>{if(dran!==S1||KA.stumm||ende_||!$('kaT').hidden)return;KA.stu
 KA.taste=e=>{const k=e.code;if(!$('kaT').hidden){if(['Enter','Space'].includes(k)){e.preventDefault();$('kaT').querySelector('button')?.click()}return}if(k==='KeyE'||k==='Enter'){e.preventDefault();return zugEnde()}const n=+k.replace('Digit','');if(n&&S1.hand[n-1]&&!KA.stumm&&dran===S1){const h=S1.hand[n-1];wahl?.h===h&&!h.c.z?aufZiel('feld'):waehle({h})}};
 /* ---------- Partie ---------- */
 kartenStart=function(geg='N',frei_=false){frei=frei_;verl=0;if(!frei){raeum();alleWeg();D.fin=1;sichern()}KA.an=true;KA.geg=geg;zustand='karte';document.body.classList.remove('kino');document.body.classList.add('karte');E.hidden=false;$('touch').hidden=true;lidZ=null;grossT=0;$('gross').className='';musikArt=geg==='N'?'finale':'kampf1';mausLos();partie()};
-function partie(){lauf_++;ende_=0;zugN=0;dran=null;wahl=null;gesagt={};KA.stumm=true;$('kaT').hidden=true;$('kaG').hidden=true;$('kaF1').innerHTML=$('kaF2').innerHTML=$('kaH').innerHTML='';const g=GEG[KA.geg],h=HART>1?5:0;S1=seite(1,'Maiki','maiki',22+Math.min(9,verl*3),DECK.M);S2=seite(2,g.n,g.b,g.l+h,DECK[KA.geg]);S1.g=S2;S2.g=S1;S2.phase=g.phase;
+function partie(){lauf_++;ende_=0;zugN=0;dran=null;wahl=null;gesagt={};KA.stumm=true;$('kaT').hidden=true;$('kaG').hidden=true;$('kaF1').innerHTML=$('kaF2').innerHTML=$('kaH').innerHTML='';const g=GEG[KA.geg],h=HART>1?5:0;S1=seite(1,'Maiki','maiki',27+Math.min(12,verl*4),DECK.M);S2=seite(2,g.n,g.b,Math.max(10,g.l+h-verl*3),DECK[KA.geg]);S1.g=S2;S2.g=S1;S2.phase=g.phase;
  if(verl){const i=S1.deck.indexOf('klengbert');if(i>=0){S1.deck.splice(i,1);S1.deck.splice(-4,0,'klengbert')}}
- for(let i=0;i<4;i++)ziehe(S1);for(let i=0;i<4;i++)ziehe(S2);S1.hand.forEach(h=>h.blind=0);male();const T_=$('kaT'),weg=new Set();T_.innerHTML=`<h2>${KA.geg==='N'?'Um dein Bewusstsein':'Gegen '+g.n}</h2><p>${verl?'Neuer Versuch, etwas mehr Leben. ':''}Bring den Gegner auf 0 Leben. Karten kosten Bierdeckel, davon bekommst du jeden Zug einen mehr. Tippe Karten an, die du nicht willst, dann werden sie getauscht.</p><div class="hd"></div><button>Los geht’s</button>`;S1.hand.forEach(h=>{const e=kEl(h.c);e.onclick=()=>{weg.has(h)?weg.delete(h):weg.add(h);e.classList.toggle('weg');S.klack()};T_.children[2].append(e)});T_.hidden=false;
+ for(let i=0;i<4;i++)ziehe(S1);for(let i=0;i<3;i++)ziehe(S2);S1.hand.forEach(h=>h.blind=0);male();const T_=$('kaT'),weg=new Set();T_.innerHTML=`<h2>${KA.geg==='N'?'Um dein Bewusstsein':'Gegen '+g.n}</h2><p>${verl?'Neuer Versuch, etwas mehr Leben. ':''}Bring den Gegner auf 0 Leben. Karten kosten Bierdeckel, davon bekommst du jeden Zug einen mehr. Tippe Karten an, die du nicht willst, dann werden sie getauscht.</p><div class="hd"></div><button>Los geht’s</button>`;S1.hand.forEach(h=>{const e=kEl(h.c);e.onclick=()=>{weg.has(h)?weg.delete(h):weg.add(h);e.classList.toggle('weg');S.klack()};T_.children[2].append(e)});T_.hidden=false;
  if(!verl){const n=lauf_;if(KA.geg==='N')(async()=>{sag('kn1');await warte(300);while(satzT>0)await warte(150);if(!T_.hidden)sag('kn2')})().catch(()=>{});else sag('kq1')}
  T_.lastChild.onclick=async()=>{T_.hidden=true;tonAn();if(weg.size){for(const h of weg){const i=S1.hand.indexOf(h),c=C_[S1.deck.pop()];S1.deck.push(h.c.id);S1.hand[i]={c}}misch(S1.deck)}try{male();await beginn(S1);kl('kstart',1,1)}catch(e){if(e)console.error(e)}}}
 function verloren(){verl++;D.tode++;sage(KA.geg==='N'?'kn9':'kq3',1);S.tod();const T_=$('kaT');T_.innerHTML='<h2>Eingeschlafen</h2><p>Klengbert weckt dich und mischt neu.</p><button>Nochmal</button>'+(frei?'<button>Zum Titel</button>':'');T_.hidden=false;const[a,b]=T_.querySelectorAll('button');a.onclick=()=>{partie();setTimeout(()=>kl('kverloren',1,1),600)};if(b)b.onclick=()=>location.reload()}
