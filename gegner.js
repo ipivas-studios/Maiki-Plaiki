@@ -54,14 +54,14 @@ function koerper(typ){let b;const M=(n,o)=>{const m=new Mensch(n,o);m.r=.32*(o.g
  if(typ==='null'){b=M('mann3',{gr:1.32,farben:{stoff_oben:'#23232b',stoff_unten:'#16161c',haar:'#e8e8f0'},faust:.9});b.stoffe(s=>{if(s.name==='auge'){s.emissive=new T.Color(1.6,1.6,2.4);s.emissiveMap=null}});const k=new T.Group(),B=new Bau();B.add('holz',rohr([[0,-.3,0,.016],[0,1.25,0,.006]],8),null,'#c8a070');B.add('licht',ball(.04,12,8),mat4(0,1.27,0),hell(1.2,1.2,5));B.fertig(k);b.halte(k,'R',.35);b.waffe=k;maske(b,.13)}
  if(typ==='rog'){b=M('roggo_g',{gr:.95,faust:1});b.stoffe(s=>{if(s.name==='schuh')s.color.set('#6a4a30');if(s.name==='stoff_unten')s.color.set('#8a7a60')});b.waffe=null}
  if(typ==='welt'){b=M('teen',{gr:1.5,faust:1});b.stoffe(s=>{if(s.name==='auge'){s.emissive=new T.Color(2.4,.5,3.4);s.emissiveMap=null}else if(s.name!=='haar')s.color.multiplyScalar(s.name==='haut'?.42:.3)});b.str=[];const M_=figStoff(STOFF.stoff,b.un,'x');M_.color.set('#0c0a12');const kf=new T.Group();anKnochen(b,'head',kf,0,.13,.02,1);for(let i=0;i<16;i++){const a=i/16*6.28,h=grp(kf,0,0,0),B=new Bau();B.add('stoff',rohr(kurve([[0,0,0],[.05,.03,0],[.13,-.05,0],[.17,-.24,.01],[.15,-.46,.03]],14,t=>.030*(1-t*.9)+.002),7),null,'#ffffff');B.fertig(h);h.traverse(o=>{if(o.isMesh){o.material=M_;o.frustumCulled=false}});h.rotation.y=a;b.str.push(h)}const al=b.anim;b.anim=function(dt){al.call(this,dt);const t=U.uT.value;this.str.forEach((h,i)=>h.rotation.z=.12+Math.sin(t*2+i*1.7)*.16+(this.wild||0)*.9)}}
- if(typ==='anti'||typ==='spiegel'){b=M('maiki',{faust:.9});antiKleid(b)}
+ if(typ==='welt'&&typeof straehne==='function')straehne(b,{farbe:0x0c0a12,lang:1.3});if(typ==='anti'||typ==='spiegel'){b=M('maiki',{faust:.9});antiKleid(b)}
  return b}
 function antiKleid(b){b.stoffe(s=>{if(s.name==='stoff_oben'){s.map=B_ANTI;s.needsUpdate=true}if(s.name==='stoff_unten')s.color.set('#d8d8e4');if(s.name==='haar')s.color.multiplyScalar(.45);if(s.name==='schuh')s.color.set('#d0d0d8');if(s.name==='auge'){s.emissive=new T.Color(1.4,.2,.2);s.emissiveMap=null}});
  // gerade Zähne: Lücke zuschieben
  for(const m of b.nah)if(m.material.name==='zahn'&&m.geometry.attributes.position.count>300){const g=m.geometry=m.geometry.clone(),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i);p.setX(i,x-Math.sign(x)*.0021)}}}
 function hole(typ){let f=feinde.find(f=>f.typ===typ&&!f.an);if(f)return f;const a=ART[typ]||ART.stu;f={typ,b:koerper(typ),an:false,...a};f.fb=document.createElement('div');f.fb.className='fb';f.fb.innerHTML='<b></b><i></i>';f.fb.hidden=true;$('fbs').append(f.fb);feinde.push(f);return f}
 let HART=1;
-function rufe(typ,x,z,o={}){const f=hole(typ),b=f.b,a=ART[typ]||ART.stu;const hp=(o.hp||a.hp)*(a.boss?.88:1+LV.i*.13)*(HART>1?1.25:1);Object.assign(f,a,{an:true,hp,hpM:hp,halt:a.haltM||60,haltM:a.haltM||60,st:'spawn',t:.7,cd:rnd(.7,2),vy:0,sto:null,stauch:0,kipp:0,blitz:0,zitt:0,zeig:0,sum:0,sumT:0,ph:1,ro:0,seite:rnd()<.5?1:-1,wZ:0,letzt:'',glut:0,juggle:0,noch:0,wank:0,...o});f.hp=f.hpM=hp;const p={x,z};collide(p,b.r+.1);Object.assign(b,{x:p.x,z:p.z,y:0,yaw:winkel(p,ich),sp:0});b.un.loes.value=1;b.g.visible=true;b.k.rotation.set(0,0,0);b.k.position.set(0,0,0);b.lad=0;if(b.zi)Object.assign(b.zi,{aL:0,aR:0,uL:-.3,uR:-.3,ru:0,rz:0,ry:0});if(b.mensch){b.stopp(0);b.steh='stehen';b.mim=typ==='anti'||typ==='null'?{boese:.6}:{}}
+function rufe(typ,x,z,o={}){const f=hole(typ),b=f.b,a=ART[typ]||ART.stu;const hp=(o.hp||a.hp)*(a.boss?1.08:1.16+LV.i*.26)*(HART>1?1.25:1);Object.assign(f,a,{an:true,hp,hpM:hp,halt:a.haltM||60,haltM:a.haltM||60,st:'spawn',t:.7,cd:rnd(.7,2),vy:0,sto:null,stauch:0,kipp:0,blitz:0,zitt:0,zeig:0,sum:0,sumT:0,ph:1,ro:0,seite:rnd()<.5?1:-1,wZ:0,letzt:'',glut:0,juggle:0,noch:0,wank:0,...o});f.hp=f.hpM=hp;const p={x,z};collide(p,b.r+.1);Object.assign(b,{x:p.x,z:p.z,y:0,yaw:winkel(p,ich),sp:0});b.un.loes.value=1;b.g.visible=true;b.k.rotation.set(0,0,0);b.k.position.set(0,0,0);b.lad=0;if(b.zi)Object.assign(b.zi,{aL:0,aR:0,uL:-.3,uR:-.3,ru:0,rz:0,ry:0});if(b.mensch){b.stopp(0);b.steh='stehen';b.mim=typ==='anti'||typ==='null'?{boese:.6}:{}}
  for(let i=0;i<14;i++)teil(p.x+rnd(-.4,.4),rnd(0,1.8),p.z+rnd(-.4,.4),0,rnd(.5,2),0,.7,typ==='ele'?'#60c0ff':'#a080ff',.14,0);if(a.boss){f.t=1;P.ziel=f;$('boss').hidden=false;$('bname').textContent=a.n}return f}
 function weg(f){f.an=false;f.b.g.visible=false;f.fb.hidden=true;if(P.ziel===f)P.ziel=null;if(ART[f.typ]?.boss)$('boss').hidden=true}
 const lebt=f=>f.an&&f.st!=='tot';
@@ -93,13 +93,15 @@ function wunde(f,o){const b=f.b,boss=f.boss;if(!lebt(f)||f.unv)return;const dir=
  f.stauch=Math.min(.3,.14*o.kraft/Math.sqrt(f.gew));f.kipp+=Math.min(.45,.26*o.kraft/f.gew)*(diff(dir,b.yaw)>1.57?-1:1);const st=o.kraft/f.gew;f.sto={t:0,w:dir,s:Math.min(4.5,(o.stoss??1)*st*(luft?.35:.8)),d:.14,z:0};
  if(boss&&f.schwelle?.(f))return;
  if(f.hp<=0)return stirbt(f,dir,o);
+ // Nach dem roten Blitz bricht nur noch ein schwerer Schlag, eine Formel oder Wut den Angriff ab
+ if(LV.i>0&&!boss&&(f.st==='holt'&&(f.jetzt||f.t<f.h*.55)||f.st==='schlag')&&o.kraft<.8&&!luft&&!(P.wut>0)){if(!D.zaeh){D.zaeh=1;zeig('Es blitzt rot: ausweichen oder schwer zuschlagen!',4)}return}
  if(f.panzer){if(f.st!=='taumel'){f.halt-=(o.stagger??o.kraft*13)*(HART>1?.85:1);if(f.halt<=0){f.st='taumel';f.t=boss?3.6:2.6;f.halt=f.haltM;strahlAus(f);f.glut=0;S.krit();git('quietsch',.35);if(b.mensch)b.spiele('stolpern',{d:.6,bis:.55,halt:true,fade:.08});if(b.zi)Object.assign(b.zi,{ru:.45,aL:.3,aR:.3,uL:-.1,uR:-.1});zeig('Aus dem Gleichgewicht! Draufhauen!')}}if(f.typ!=='lang'||f.st!=='taumel')return}
  strahlAus(f);
  if(o.hoch){f.st='flug';f.vy=o.hoch;f.juggle=0;f.sto.s*=.15;flugPose(f)}
  else if(o.runter&&luft){f.st='flug';f.vy=-16;f.auf=1;flugPose(f)}
  else if(luft){f.st='flug';f.juggle++;f.vy=Math.max(f.vy,o.halt??Math.max(1.2,3.1-f.juggle*.16));flugPose(f)}
  else if(o.weg||o.kraft>1.15){f.st='flug';f.vy=3.4;f.sto.s=Math.min(5.5,2.2*st*(o.stoss??1)+1.2);f.sto.d=.42;flugPose(f)}
- else{f.st='treffer';f.t=.34+.1*o.kraft;f.cd=Math.max(f.cd,.5);if(b.mensch)b.spiele('stolpern',{d:.5,von:rnd(.02,.10),bis:.55,fade:.03,halt:true})}}
+ else{f.st='treffer';f.t=.34+.1*o.kraft;f.cd=LV.i>1?Math.min(f.cd,.55):Math.max(f.cd,.4);if(b.mensch)b.spiele('stolpern',{d:.5,von:rnd(.02,.10),bis:.55,fade:.03,halt:true})}}
 function flugPose(f){const b=f.b;if(b.mensch){if(b.ob?.n!=='fallen')b.spiele('fallen',{d:.3,von:.18,bis:.42,halt:true,fade:.06})}else f.dreh=rnd(5,9)}
 function stirbt(f,dir,o){if(f.boss)return bossTot(f,dir);f.st='tot';f.t=0;strahlAus(f);if(P.ziel===f)P.ziel=null;f.vy=Math.max(f.vy,2.6+1.4*o.kraft/Math.max(.7,f.gew));f.sto={t:0,w:dir,s:Math.min(5,(1.4+1.6*o.kraft)/Math.sqrt(f.gew)),d:.5,z:0};flugPose(f);lp(f.b.x,f.b.y+.8,f.b.z,f.ects);kills++;P.en=Math.min(100,P.en+4);
  if(!feinde.some(q=>q!==f&&lebt(q))&&kampf&&kampf.w>=kampf.d.w?.length){lupe=.8;lupeF=.22;git('a0',.6)}}
@@ -121,7 +123,7 @@ function feindTick(f,dt){if(!f.an)return;const b=f.b,wach=zustand==='spiel';f.t-
  if(f.st==='flug'){b.sp=0;f.vy-=(f.juggle>14?26:15.5)*dt;b.y+=f.vy*dt;f.ro+=((b.mensch?-.9:f.ro+1)-f.ro)*Math.min(1,dt*5);if(!b.mensch)f.ro+=dt*4;if(b.y<=0&&f.vy<0){b.y=0;const hart=f.vy<-9;f.ro=b.mensch?-.2:0;S.stapf(hart?.7:.35);for(let i=0;i<(hart?14:6);i++)teil(b.x,.1,b.z,rnd(-2,2),rnd(.2,1.4),rnd(-2,2),.5,'#8a8090',.3,0);if(f.auf&&hart){f.auf=0;kick.w=Math.max(kick.w,.05);f.vy=4.2;f.hp-=5*P.scha;if(f.hp<=0)return stirbt(f,rnd(6),{kraft:.6})}else{f.vy=0;f.juggle=0;f.st='liegt';f.t=f.gew<.6?.25:.6;if(b.mensch)b.spiele('fallen',{d:.22,von:.55,bis:1,halt:true,fade:.08})}}return koerperEnde(f,dt)}
  f.ro*=Math.exp(-dt*9);if(b.y>0){b.y=Math.max(0,b.y-dt*7)}
  if(f.st==='liegt'){b.sp=0;if(f.t<=0){f.st='steht';f.t=f.b.mensch?.75:.2;if(b.mensch)b.spiele('aufstehen',{d:.75,von:.12,bis:.95,fade:.12})}return koerperEnde(f,dt)}
- if(f.st==='steht'||f.st==='treffer'){b.sp*=Math.exp(-dt*8);if(f.t<=0){f.st='jagd';b.stopp();f.cd=Math.max(.25,f.cd)}return koerperEnde(f,dt)}
+ if(f.st==='steht'||f.st==='treffer'){b.sp*=Math.exp(-dt*8);if(f.t<=0){f.st='jagd';b.stopp();f.cd=LV.i>1?Math.min(.35,f.cd):Math.max(.25,f.cd)}return koerperEnde(f,dt)}
  if(f.st==='taumel'){b.sp*=Math.exp(-dt*8);if(rnd()<dt*16)teil(b.x+rnd(-.5,.5)*f.gew**.4,b.h+.2,b.z+rnd(-.5,.5),0,.5,0,.5,'#ffe04a',.12,0);if(f.t<=0){f.st='jagd';f.cd=.6;b.stopp();if(b.zi)Object.assign(b.zi,{ru:0,aL:0,aR:0,uL:-.3,uR:-.3})}return koerperEnde(f,dt)}
  if(f.boss)return bossTick(f,dt,wach);
  const e=abst(b,ich);
@@ -129,18 +131,18 @@ function feindTick(f,dt){if(!f.an)return;const b=f.b,wach=zustand==='spiel';f.t-
   if(!wach){b.sp*=.9}
   else if(e>f.rad+1.7)lauf(b,ich.x,ich.z,f.v*(e>7&&!f.fern?1.35:1),dt,5);
   else{const zu=f.fern&&e<f.rad-2.5,a=winkel(ich,b)+f.seite*(f.fern?.3:.6),rr=f.rad*(zu?1.2:1),zx=ich.x+Math.sin(a)*rr,zz=ich.z+Math.cos(a)*rr,l=Math.hypot(zx-b.x,zz-b.z)||1,v=zu?f.v:1.7;b.x+=(zx-b.x)/l*v*dt;b.z+=(zz-b.z)/l*v*dt;b.sp+=(v*(f.fern?-1:.8)-b.sp)*Math.min(1,dt*5);b.yaw=dreh(b.yaw,winkel(b,ich),dt*7)}
-  if(wach&&f.cd<=0&&L.length&&dran<(2+LV.i*.4+(HART>1?1:0))&&diff(winkel(b,ich),b.yaw)<.8){let a=L[Math.random()*L.length|0];if(a.n===f.letzt&&L.length>1)a=L[Math.random()*L.length|0];f.letzt=a.n;f.a=a;f.noch=a.noch||0;los(f,1)}}
+  if(wach&&f.cd<=0&&L.length&&dran<(2.6+LV.i*.7+(HART>1?1:0))&&diff(winkel(b,ich),b.yaw)<.8){let a=L[Math.random()*L.length|0];if(a.n===f.letzt&&L.length>1)a=L[Math.random()*L.length|0];f.letzt=a.n;f.a=a;f.noch=a.noch||0;los(f,1)}}
  else if(f.st==='holt'){const a=f.a,q=1-Math.max(0,f.t)/f.h;b.sp*=Math.exp(-dt*9);if(!(a.strahl&&f.t<.38))b.yaw=dreh(b.yaw,winkel(b,ich),dt*(a.strahl?4:7));f.glut=q;b.lad=q;if(!f.jetzt&&f.t<.30)blinke(f);if(a.strahl){if(f.t>.38)f.sw=b.yaw;zeigStrahl(f,.012+.02*(f.t<.38?1:0),.25+.5*q)}
   if(f.t<=0){f.st='schlag';f.t=f.h=a.s;f.hit=false;S.schwung();if(b.mensch)b.spiele(a.clip,{d:a.s+.1,von:a.aus,bis:a.nach,halt:true,fade:.03});if(b.zi)golemHau(b,a);if(a.strahl){zisch(3000,900,.3,.3);ton('sawtooth',900,300,.3,.07)}if(a.ring)f.ringZ=a.tk}}
  else if(f.st==='schlag'){const a=f.a,q=f.h-f.t;if(a.v&&e>.8){b.sp=a.v*.6;b.x+=Math.sin(b.yaw)*a.v*dt;b.z+=Math.cos(b.yaw)*a.v*dt}if(a.kreis)b.yaw+=dt*6.283/a.s;
   if(a.wurf){if(!f.hit&&q>=a.tk){f.hit=true;const w=winkel(b,ich)+rnd(-.05,.05),v=11+LV.i;for(const d of LV.i>3?[-.16,0,.16]:[0])geschoss({art:'kreide',x:b.x+Math.sin(w)*.6,y:1.35,z:b.z+Math.cos(w)*.6,vx:Math.sin(w+d)*v,vz:Math.cos(w+d)*v,dmg:a.dmg,von:f});zisch(900,2600,.15,.14,0,'bandpass',0)}}
   else if(a.strahl){zeigStrahl(f,.11*(1-q/a.s)+.03,1);if(!f.hit){const dx=ich.x-b.x,dz=ich.z-b.z,v=dx*Math.sin(f.sw)+dz*Math.cos(f.sw),s=Math.abs(dx*Math.cos(f.sw)-dz*Math.sin(f.sw));if(v>0&&v<18&&s<.42&&ich.y<1.5){f.hit=true;aua(a.dmg,f,f.sw)}}}
   else if(!f.hit&&q>=a.tk){if(a.ring&&!f.rg){f.rg=1;schock(b.x+Math.sin(b.yaw)*1.4,b.z+Math.cos(b.yaw)*1.4,12);S.stapf(1.1);kick.w=.09;if(ac)knall(1.2,'')}if(wach&&treffP(f,a)){f.hit=true;aua(a.dmg,f,a.kreis?winkel(b,ich):b.yaw)}}
-  if(f.t<=0){strahlAus(f);f.rg=0;if(f.noch-->0&&e<4)los(f,.62);else{f.st='pause';f.t=f.gew>3?1.1:f.gew<.6?.5:.65;f.cd=rnd(.8,2.2)*(1-LV.i*.09)}}}
+  if(f.t<=0){strahlAus(f);f.rg=0;if(f.noch-->0&&e<4)los(f,.62);else{f.st='pause';f.t=f.gew>3?1.1:f.gew<.6?.5:.65;f.cd=rnd(.6,1.7)*(1-LV.i*.09)}}}
  else{b.sp*=Math.exp(-dt*8);if(f.t<=0){f.st='jagd';b.stopp();if(b.zi)Object.assign(b.zi,{ru:0,aL:0,aR:0,uL:-.3,uR:-.3,ry:0})}}
  if(f.st!=='holt'&&f.st!=='schlag'){f.glut=0;b.lad=(b.lad||0)*Math.exp(-dt*8)}
  koerperEnde(f,dt)}
-function los(f,k){const a=f.a,b=f.b;f.st='holt';f.t=f.h=a.h*k*rnd(.92,1.15);warne(f);if(b.mensch)b.spiele(a.clip,{d:f.h*.8,von:a.von,bis:a.aus,halt:true,fade:.14});if(b.zi)golemHolt(b,a)}
+function los(f,k){const a=f.a,b=f.b;f.st='holt';f.t=f.h=a.h*k*rnd(.84,1.08)*(LV.i>1?.92:1);warne(f);if(b.mensch)b.spiele(a.clip,{d:f.h*.8,von:a.von,bis:a.aus,halt:true,fade:.14});if(b.zi)golemHolt(b,a)}
 function golemHolt(b,a){b.schnell=7;Object.assign(b.zi,a.pose==='stampf'?{aL:-2.7,aR:-2.7,uL:-.5,uR:-.5,ru:-.25}:a.pose==='feg'?{aR:-1.2,uR:-.2,ry:-1,ru:.1}:{aR:-2.6,uR:-.9,ru:-.2,ry:-.35})}
 function golemHau(b,a){b.schnell=22;Object.assign(b.zi,a.pose==='stampf'?{aL:-.7,aR:-.7,uL:-.1,uR:-.1,ru:.55}:a.pose==='feg'?{aR:-1.5,uR:0,ry:.6,ru:.25}:{aR:-.75,uR:-.1,ru:.5,ry:.3})}
 function koerperEnde(f,dt){const b=f.b;for(const q of feinde)if(q!==f&&q.an&&q.st!=='tot'&&Math.abs(q.b.y-b.y)<1){const dx=b.x-q.b.x,dz=b.z-q.b.z,l=Math.hypot(dx,dz)||.01,m=b.r+q.b.r+.12;if(l<m){const k=q.gew/(q.gew+f.gew);b.x+=dx/l*(m-l)*k;b.z+=dz/l*(m-l)*k}}collide(b,b.r);b.blickZ=b.mensch&&f.st==='jagd'?ich:null;b.anim(dt);

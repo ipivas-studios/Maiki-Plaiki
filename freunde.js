@@ -41,16 +41,29 @@ const janosch=()=>{const m=stelle('J',WG.x-.38,WG.z+1.50,Math.PI,{mim:{zu:.5}});
 function stelle(k,x,z,yaw=0,o={}){const m=npc(k);Object.assign(m,{x,z,y:o.y||0,yaw,sp:0,da:true,folgt:!!o.folgt,mim:o.mim||{},steh:o.steh||'stehen'});if(o.gr){m.gr=o.gr;m.g.scale.setScalar(o.gr)}m.g.visible=true;m.blickZ=null;m.stopp(0);m.stufe(0);m.nach=null;if(m.steh==='sitzen')sitz(m,o.h||.46,{lehn:o.lehn??.02});else if(k==='J')krumm(m);m.un.loes.value=o.geist||0;m.anim(0);return m}
 function npcWeg(k){if(NPC[k]?.da){NPC[k].da=false;NPC[k].g.visible=false}}const alleWeg=()=>Object.keys(NPC).forEach(npcWeg);
 const SPR={U:'U',B:'B',J:'J',K:'K',R:'R',P:'R',Q:'Q',O:'Q',L:'L',T:'T'};
-function npcTick(dt){for(const k in NPC){const m=NPC[k];if(!m.da)continue;m.redet=satzT>0&&SPR[redner]===k?mundAuf():0;if(m.folgt&&zustand==='spiel')k==='K'?klengLauf(m,dt):mitkaempfen(m,dt,k);else m.sp*=Math.exp(-dt*8);if(!m.fest)m.blickZ=ich;m.anim(dt);if(k==='J'&&wg&&rnd()<dt*6){m.joint.getWorldPosition(_va);teil(_va.x,_va.y+.06,_va.z,.03,rnd(.22,.4),.02,1.8,'#a0a0b0',.10,-.12)}if(k==='K'&&!LV.teen&&rnd()<dt*5)teil(m.x+Math.sin(m.yaw)*.28+rnd(-.03,.03),m.y+1.28,m.z+Math.cos(m.yaw)*.28,.05,rnd(.25,.5),.03,1.8,'#8a8a98',.13,-.15)}}
+/* Wohin schaut jemand? Im Gespräch zum Sprecher, wer spricht zum Zuhörer (und ab und zu kurz weg), im Kampf zum Gegner.
+   Sonst geradeaus, mit seltenen, bewussten Seitenblicken */
+const werSpricht=()=>satzT>0&&redner?(redner==='M'||redner==='T'&&ich===figuren.teen?ich:NPC[SPR[redner]]?.da?NPC[SPR[redner]]:SZ?.b?.b||null):null;let sprach=null,sprachV=null,sprachT=0;
+function sprecherTick(dt){const s=werSpricht();if(s){if(s!==sprach){sprachV=sprach;sprach=s}sprachT=1.2}else if((sprachT-=dt)<0){sprach=sprachV=null}}
+function blickWahl(m,dt,k){m.gT=(m.gT??rnd(2,6))-dt;const nahe=o=>o&&o!==m&&Math.hypot(o.x-m.x,o.z-m.z)<9?o:null;
+ if(sprach===m){if(m.gT<0){m.weg_=!m.weg_;m.gT=m.weg_?rnd(.5,1.1):rnd(1.6,3.2)}const p=nahe(sprachV)||nahe(ich);m.blickZ=m.weg_&&p?{x:p.x+Math.cos(m.yaw)*1.4,y:1.35,z:p.z-Math.sin(m.yaw)*1.4}:p;return}
+ if(sprach&&nahe(sprach)){m.hD=(m.hD??rnd(.1,.5))-dt;if(m.hD<0)m.blickZ=sprach;m.gT=rnd(1,2.5);return}m.hD=undefined;
+ if(kampf&&m.zielF&&lebt(m.zielF)){const b=m.zielF.b;m.blickZ={x:b.x,y:b.y+Math.min(b.h*.75,1.7),z:b.z};return}
+ if(m.gT<0){if(m.blickZ){m.blickZ=null;m.gT=rnd(3,8)}else{const a=Object.keys(NPC).filter(q=>q!==k&&NPC[q].da).map(q=>NPC[q]);m.blickZ=rnd()<.6||!a.length?nahe(ich):nahe(a[Math.random()*a.length|0]);m.gT=rnd(1.4,3)}}}
+// Reden mit den Händen: Unterarme heben sich leicht, versetzt, nur solange gesprochen wird
+function sprechGeste(m,dt,an){const z=an&&!m.nach&&!m.ob&&m.sp<.6&&!m.folgt?1:0;m.gW=lerp(m.gW||0,z,Math.min(1,dt*3.2));if(m.gW<.01){m.geste=null;return}m.gP=(m.gP||rnd(6))+dt*(2.1+1.2*(m.redet||0));m.geste??=()=>{const w=m.gW,p=m.gP;knickKn(m,'lowerarm01L',-w*(.42+.26*Math.sin(p)));if(m!==ich)knickKn(m,'lowerarm01R',-w*(.30+.24*Math.sin(p*.83+1.9)));knickKn(m,'upperarm01L',-w*(.08+.07*Math.sin(p*.6)))}}
+// Niemand steht in jemand anderem
+function abstandTick(){if(zustand!=='spiel')return;const L=Object.values(NPC).filter(m=>m.da&&!m.nach&&m.steh==='stehen');for(let i=0;i<L.length;i++){const a=L[i];for(let j=i+1;j<L.length;j++){const b=L[j],dx=a.x-b.x,dz=a.z-b.z,l=Math.hypot(dx,dz)||.01;if(l<.62){const q=(.62-l)*.5;a.x+=dx/l*q;a.z+=dz/l*q;b.x-=dx/l*q;b.z-=dz/l*q}}const dx=a.x-ich.x,dz=a.z-ich.z,l=Math.hypot(dx,dz)||.01;if(l<.6&&Math.abs(ich.y)<1){a.x+=dx/l*(.6-l);a.z+=dz/l*(.6-l)}for(const f of feinde)if(lebt(f)){const ex=a.x-f.b.x,ez=a.z-f.b.z,e=Math.hypot(ex,ez)||.01,r=f.b.r+.34;if(e<r){a.x+=ex/e*(r-e);a.z+=ez/e*(r-e)}}}}
+function npcTick(dt){sprecherTick(dt);abstandTick();for(const k in NPC){const m=NPC[k];if(!m.da)continue;m.redet=satzT>0&&SPR[redner]===k?mundAuf():0;if(m.fuehr&&zustand!=='szene')m.fuehr(dt);else if(m.folgt&&zustand==='spiel')k==='K'?klengLauf(m,dt):mitkaempfen(m,dt,k);else m.sp*=Math.exp(-dt*8);if(!m.fest)blickWahl(m,dt,k);sprechGeste(m,dt,satzT>0&&SPR[redner]===k);m.anim(dt);if(k==='J'&&wg&&rnd()<dt*6){m.joint.getWorldPosition(_va);teil(_va.x,_va.y+.06,_va.z,.03,rnd(.22,.4),.02,1.8,'#a0a0b0',.10,-.12)}if(k==='K'&&!LV.teen&&rnd()<dt*5)teil(m.x+Math.sin(m.yaw)*.28+rnd(-.03,.03),m.y+1.28,m.z+Math.cos(m.yaw)*.28,.05,rnd(.25,.5),.03,1.8,'#8a8a98',.13,-.15)}}
 // Roggo und Queue kämpfen mit: laufen zum nächsten Gegner und schlagen ab und zu zu
-function mitkaempfen(m,dt,k){m.cd-=dt;m.hT=(m.hT||0)-dt;let z=null,w=11;for(const f of feinde)if(lebt(f)&&f.st!=='spawn'&&!f.unv){const e=abst(f.b,m)+abst(f.b,ich)*.4;if(e<w){w=e;z=f}}
+function mitkaempfen(m,dt,k){m.cd-=dt;m.hT=(m.hT||0)-dt;let z=null,w=11;for(const f of feinde)if(lebt(f)&&f.st!=='spawn'&&!f.unv){const e=abst(f.b,m)+abst(f.b,ich)*.4;if(e<w){w=e;z=f}}m.zielF=z;
  const s=k==='R'?1:-1,hin=1.6,zw=z?winkel(ich,z.b)+(k==='R'?1:-1)*(k==='Q'?.9:1.75):0,zr_=z?z.b.r+.75:0,ziel=z?{x:z.b.x+Math.sin(zw)*zr_,z:z.b.z+Math.cos(zw)*zr_}:{x:ich.x-Math.sin(cam.yaw)*hin+Math.cos(cam.yaw)*s*1.5,z:ich.z-Math.cos(cam.yaw)*hin-Math.sin(cam.yaw)*s*1.5},e=abst(m,ziel),nah_=z?.4:.6,eg=z?abst(m,z.b):9;
  if(m.hT>0){m.sp*=Math.exp(-dt*10);if(!m.hit&&m.hT<.22){m.hit=1;if(z&&eg<z.b.r+1.7){wunde(z,{n:(k==='R'?13:9)/P.scha*(1+LV.i*.35),kraft:.45,dir:winkel(m,z.b),stumm:1,en:.5,stagger:5})}}return}
  if(e>nah_+(m.steht_?.7:0)){m.steht_=0;lauf(m,ziel.x,ziel.z,Math.min(6.2,z?Math.max(1.6,Math.min(5.2,e*4)):e*2.2),dt,8)}else{m.steht_=1;m.sp*=Math.exp(-dt*10);if(z){m.yaw=dreh(m.yaw,winkel(m,z.b),dt*9);if(m.cd<=0&&z.b.y<1.2){m.cd=rnd(1.1,2.2);m.hT=.42;m.hit=0;const c=rnd()<.5?'hieb1':'hieb2';m.spiele(c,{d:.42,von:0,bis:.7,fade:.06})}}else m.yaw=dreh(m.yaw,ich.yaw,dt*3)}
  if(abst(m,ich)>16){const p={x:ich.x-Math.sin(cam.yaw)*2,z:ich.z-Math.cos(cam.yaw)*2};collide(p,.4);m.x=p.x;m.z=p.z}const S_=sperre;collide(m,.3);sperre=S_}
 function freundeDa(){const w=ich.yaw;for(const[k,s]of[['R',1],['Q',-1]])stelle(k,ich.x-Math.sin(w)*1.3+Math.cos(w)*s*1.3,ich.z-Math.cos(w)*1.3-Math.sin(w)*s*1.3,w,{gr:1,folgt:1});klengDa()}
 /* Klengbert kämpft nicht. Er steht am Rand, weiß alles und gibt Tipps. Zu oft. */
-const KH={t:4,n:0,lp:100,ort:null,q:null,steht:0,wann:{}};
+const KH={t:6,n:0,lp:100,ort:null,q:null,steht:0,wann:{}};
 function klengDa(){const w=ich.yaw;KH.q=null;return stelle('K',ich.x-Math.sin(w)*1.7-Math.cos(w)*1.1,ich.z-Math.cos(w)*1.7+Math.sin(w)*1.1,w,{folgt:1})}
 // Platz am Rand der Kampffläche, schräg vorne im Bild
 function klengPlatz(q){const L=[];for(const a of innerWidth<innerHeight?[.32,-.32,.42,-.42,.5]:[.75,-.75,1.15,-1.15,.4]){const w=cam.yaw+a,s=Math.sin(w),c=Math.cos(w);let x,z;if(q.t==='k'){x=q.x+s*(q.r-1.3);z=q.z+c*(q.r-1.3)}else{const k=Math.min((q.w/2-1.3)/Math.max(.01,Math.abs(s)),(q.d/2-1.3)/Math.max(.01,Math.abs(c)));x=q.x+s*k;z=q.z+c*k}L.push({x,z,e:(hinder.some(h=>Math.hypot(h[0]-x,h[1]-z)<h[2]+.6)?50:0)+Math.hypot(x-(NPC.K?.x??x),z-(NPC.K?.z??z))*.3})}return L.sort((a,b)=>a.e-b.e)[0]}
@@ -62,9 +75,9 @@ function klengTipps(){const L=[],n=feinde.filter(f=>lebt(f)&&f.st!=='spawn'),h=n
  if(!kampf)return LV.kaempfe[D.k]?['h17','h18','h19','h15','h14']:['h19'];
  if(MU.ev)L.push('h9');if(P.lp<lpM()*.45&&P.mate>0)L.push('h5');if(P.laut>=100&&P.wut<=0)L.push('h7');if(n.some(f=>f.st==='flug'&&f.b.y>.8))L.push('h3');if(P.lp<KH.lp-6)L.push('h13');if(h)L.push('h4');if(MU.w<50&&!MU.ev&&LV.muede)L.push('h8');
  const R_=[];if(n.some(f=>f.boss))R_.push('h11');else R_.push('h2');if(n.length>2)R_.push('h10');if(P.en>=40&&(D.form.grav||D.form.zeit||D.form.quant))R_.push('h6');if(P.akt===''&&ich.sp<.4)R_.push('h16');R_.push('h1','h12','h20','h14','h19','h15');for(let i=R_.length-1;i>0;i--){const j=rnd(i+1)|0;[R_[i],R_[j]]=[R_[j],R_[i]]}return L.concat(R_)}
-function klengTick(dt){const m=NPC.K;if(!m?.da||!m.folgt||zustand!=='spiel'||P.akt==='tot'||kampf&&!feinde.some(lebt))return;if(satzT>0||funkL.length){KH.lp=Math.max(P.lp,Math.min(KH.lp,P.lp+30));return}
- KH.t-=dt;if(KH.t>0&&!(MU.ev&&kampf&&KH.t<3&&U.uT.value-(KH.wann.h9??-99)>14))return;const jetzt=U.uT.value,k=klengTipps().find(k=>jetzt-(KH.wann[k]??-99)>(k==='h9'||k==='h4'||k==='h3'?14:32));KH.lp=P.lp;if(!k){KH.t=2;return}
- KH.wann[k]=jetzt;KH.t=kampf?rnd(1.5,3):rnd(5,8);KH.n++;const L=[k];if(KH.n%7===0&&kampf)L.push(LV.teen?'h21':'h22');funk(L);if(rnd()<.6)m.spiele('winken',{d:1.1,fade:.12})}
+function klengTick(dt){const m=NPC.K;if(!m?.da||!m.folgt||zustand!=='spiel'||P.akt==='tot'||kampf&&!feinde.some(lebt))return;if(typeof KB!=='undefined'&&(PR.an||EN.an||U.uT.value<KB.t))return;if(satzT>0||funkL.length){KH.lp=Math.max(P.lp,Math.min(KH.lp,P.lp+30));return}
+ KH.t-=dt;if(KH.t>0&&!(MU.ev&&kampf&&KH.t<3&&U.uT.value-(KH.wann.h9??-99)>14))return;const jetzt=U.uT.value,k=klengTipps().find(k=>jetzt-(KH.wann[k]??-99)>(k==='h9'?40:170));KH.lp=P.lp;if(!k){KH.t=2;return}
+ KH.wann[k]=jetzt;KH.t=kampf?rnd(6,10):rnd(14,22);KH.n++;const L=[k];if(KH.n%7===0&&kampf)L.push(LV.teen?'h21':'h22');funk(L);if(rnd()<.22)m.spiele('winken',{d:1.3,fade:.2})}
 
 /* ---------- Dinge am Körper ---------- */
 const _qa=new T.Quaternion(),_va=new T.Vector3();
@@ -110,7 +123,7 @@ const MU={w:100,ev:null,cd:4,hell:0,lid:0,tief:0,pr:0,lehr:0};
 const muedeAn=()=>!!(LV?.muede&&kampf&&zustand==='spiel');
 function muedeNeu(){Object.assign(MU,{w:100,ev:null,cd:4,hell:0,tief:0});$('wach').hidden=true}
 function muedeTick(dt,r){const an=muedeAn();{const a=!(LV?.muede&&zustand==='spiel');if(MU.a!==a){MU.a=a;$('auge').hidden=a;document.querySelector('#touch [data-t=wach]').hidden=a}}if(MU.hell>0)MU.hell-=dt;
- if(an&&P.akt!=='schlaf'){if(MU.hell<=0)MU.w=Math.max(0,MU.w-dt*2.9*LV.muede*(P.wut>0?0:1));MU.cd-=dt;
+ if(an&&P.akt!=='schlaf'){if(MU.hell<=0)MU.w=Math.max(0,MU.w-dt*3.5*LV.muede*(P.wut>0?0:1));MU.cd-=dt;
   if(!MU.ev&&MU.w<62&&MU.cd<=0&&MU.hell<=0){MU.ev={t:0,m:rnd(.3,.72),b:.085,n:0};$('wach').hidden=false;$('wachZ').style.left=(MU.ev.m-MU.ev.b)*100+'%';$('wachZ').style.width=MU.ev.b*200+'%';ton('sine',330,300,.35,.10);if(!MU.lehr){MU.lehr=1;zeig(touch?'Augen fallen zu! „Wach“ drücken, wenn der Zeiger im hellen Feld ist':'Augen fallen zu! C drücken, wenn der Zeiger im hellen Feld ist',5)}}
   if(MU.ev){MU.ev.t+=dt*(.62+(1-MU.w/100)*.35);const p=MU.ev.t%2;MU.ev.p=p<1?p:2-p;$('wachP').style.left=MU.ev.p*100+'%';if(MU.ev.t>6){MU.ev=null;MU.cd=1.5;MU.w=Math.max(0,MU.w-10);$('wach').hidden=true}}
   if(MU.w<=0)einschlafen()}
