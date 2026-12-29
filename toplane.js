@@ -73,7 +73,7 @@ const VAS={};function vasBau(e,typ){const k=e+typ;if(!VAS[k]){const g=new T.Grou
   B.fertig(g);VAS[k]=g}const o=VAS[k].clone();o.traverse(m=>{if(m.isMesh)m.castShadow=STUFE>0});return o}
 
 /* ---------- Helden ---------- */
-const TEAM=[{n:'Maiki',ch:'Gangplank',ro:'Top',la:0,a:'winzer'},{n:'Klengbert',ch:'Rengar',ro:'Jungle',la:3,k:'K',re:2,a:'frosch'},{n:'Dr. Queue',ch:'Der alte Swain',ro:'Mitte',la:1,k:'Q',re:6,a:'uhr'},{n:'Roggo',ch:'Caitlin',ro:'ADC',la:2,k:'R',re:8.6,a:'schnecke'},{n:'Beejay',ch:'Thresh',ro:'Support',la:2,k:'B',re:5,a:'oma'}];
+const TEAM=[{n:'Maiki',ch:'Gangplank',ro:'Top',la:0,a:'winzer'},{n:'Klengbert',ch:'Rengar',ro:'Jungle',la:3,k:'K',re:2,a:'frosch'},{n:'Dr. Queue',ch:'Der alte Swain',ro:'Mitte',la:1,k:'Q',re:6,a:'uhr'},{n:'Roggo',ch:'Caitlin',ro:'ADC',la:2,k:'R',re:8.6,a:'schnecke'},{n:'Ludschien',ch:'Thresh',ro:'Support',la:2,k:'B',re:5,a:'oma'}];
 const GEG=[['Top',0,'toaster','Darius',2],['Jungle',3,'kaktus','Lee Sin',2],['Mitte',1,'lampe_','Ahri',6],['ADC',2,'gurke','Draven',8],['Support',2,'kissen','Soraka',5]];
 const koerper={};const bild_={};
 function neuHeld(e,i,d,b){return{t:'c',e,i,...d,b,x:0,z:0,r:.5,lv:1,xp:0,gold:e>0&&i===0?500:500,ki:0,to:0,as:0,cs:0,hp:560,max:560,ma:280,mam:280,ad:d.re>4?52:58,ru:0,cd:0,asp:.72,v:5,weg:null,tot:0,ges:0,bu:0,lang:0,cc:{q:0,w:0,e:0,r:0},sk:{q:0,w:0,e:0,r:0},pu:0,ziel:null,ge:0,rueck:0,sieht:e>0,it:[],ur:0}}

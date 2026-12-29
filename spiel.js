@@ -126,7 +126,7 @@ function kampfEnde(){const d=kampf.d,n=note(),bonus=30+n*12;kampf=null;sperre=nu
 
 /* ---------- Sprache: funk = nebenbei beim Spielen, szene = mit Kamera ---------- */
 let funkL=[],redner='';
-function sag(k){sprich(k);redner=Z[k][0];satzT=dauer(k)+.25;const L=puffer[k];if(!L)hol(k).then(()=>{if($('sub').dataset.k===k)satzT=Math.max(satzT,dauer(k)+.1)}).catch(()=>{});$('sub').dataset.k=k;$('sub').innerHTML='<b></b> <span></span>';$('sub').firstChild.textContent=NAMEN[redner];$('sub').lastChild.textContent=Z[k][1];$('sub').className='s'+redner;$('sub').hidden=false}
+function sag(k){sprich(k);redner=Z[k][0];satzT=dauer(k)+.25;const L=puffer[k];if(!L)hol(k).then(()=>{if($('sub').dataset.k===k)satzT=Math.max(satzT,dauer(k)+.1)}).catch(()=>{});$('sub').dataset.k=k;$('sub').innerHTML='<b></b> <span></span>';$('sub').firstChild.textContent=redner==='B'&&LOL?.an?'Ludschien':NAMEN[redner];$('sub').lastChild.textContent=Z[k][1];$('sub').className='s'+redner;$('sub').hidden=false}
 const funk=L=>{if(REG.stimme<=0&&0)return;L.forEach(k=>hol(k).catch(()=>{}));funkL.push(...L)};
 function redeTick(r){if(satzT>0){satzT-=r;if(satzT<=0){redner='';$('sub').hidden=true}}else if(funkL.length&&['spiel'].includes(zustand))sag(funkL.shift());else if(zustand==='szene')szeneWeiter(false);
  const m=mundAuf(),w=satzT>0?redner:'';ich.redet=w==='M'||w==='T'&&ich===figuren.teen?m:0;for(const f of feinde)if(f.an&&f.b.mensch)f.b.redet=w&&w===({anti:'X',null:'N',welt:'W',rog:'P'})[f.typ]?m:0}
