@@ -5,8 +5,8 @@ var KA={an:false},kartenStart;
 /* ---------- Karten: k Kosten, a Angriff, l Leben, z Ziel (feind = Gegnerseite, alle = beide) ---------- */
 const C_={
  schuh:{n:'Der andere Schuh',k:1,t:'2 Schaden an einem Ziel.',z:'feind',w:(s,z)=>schaden(z,2),v:'v2',q:'schuh'},
- mate:{n:'Mate',k:1,t:'Heilt dich um 5. Macht wieder klar im Kopf.',w:s=>{heile(s,5);if(s===S1){D.pegel=Math.max(0,(D.pegel||0)-.5);PG=D.pegel/3}}},
- schneidern:{n:'Schneidern',k:0,t:'Beide ziehen eine Karte. Du bekommst 1 Bierdeckel für diesen Zug.',w:s=>{ziehe(s);ziehe(s.g);s.mana=Math.min(10,s.mana+1);if(s===S1){D.pegel=Math.min(2.4,(D.pegel||0)+.35);PG=D.pegel/3}}},
+ mate:{n:'Mate',k:1,t:'Heilt dich um 5. Macht wieder klar im Kopf.',w:s=>{heile(s,5);if(s===S1){D.pegel=Math.max(0,(D.pegel||0)-.5);PG=D.pegel/3*RAUSCH}}},
+ schneidern:{n:'Schneidern',k:0,t:'Beide ziehen eine Karte. Du bekommst 1 Bierdeckel für diesen Zug.',w:s=>{ziehe(s);ziehe(s.g);s.mana=Math.min(10,s.mana+1);if(s===S1){D.pegel=Math.min(2.4,(D.pegel||0)+.35);PG=D.pegel/3*RAUSCH}}},
  pina:{n:'Pina',k:1,a:1,l:2,t:'Ruf: Ein gegnerischer Diener tritt in den Haufen und setzt aus.',w:s=>{const d=zufall(s.g.feld.filter(d=>!d.eis));if(d){d.eis=2;fx(d,'Reingetreten')}}},
  toaster:{n:'Queues Toaster',k:2,a:2,l:1,t:'Nachruf: 2 Schaden an einem zufälligen Gegner.',nach:s=>schaden(zufall([...s.g.feld.filter(d=>d.l>0),s.g]),2)},
  finger:{n:'Mittelfinger',k:2,t:'4 Schaden an einem Diener. Zieh eine Karte.',z:'diener',w:(s,z)=>{schaden(z,4);ziehe(s)},v:'v3'},
